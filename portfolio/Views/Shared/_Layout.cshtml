@@ -57,17 +57,6 @@
         </nav>
     </header>
 
-    <button type="button" class="pf-access-toggle" id="accessibilityToggle" aria-controls="accessibilityPanel" aria-expanded="false" aria-label="Open accessibility settings"><span aria-hidden="true">⚙</span> Accessibility</button>
-    <section class="pf-access-panel" id="accessibilityPanel" aria-labelledby="accessibilityTitle" hidden>
-        <div class="pf-access-heading"><h2 id="accessibilityTitle">Accessibility settings</h2><button type="button" class="pf-access-close" id="accessibilityClose" aria-label="Close accessibility settings">×</button></div>
-        <div class="pf-access-group"><span class="pf-access-label">Text size</span><div class="pf-access-actions"><button type="button" data-text-size="normal" aria-pressed="true">A</button><button type="button" data-text-size="large" aria-pressed="false">A+</button><button type="button" data-text-size="larger" aria-pressed="false">A++</button></div></div>
-        <label class="pf-access-option"><input type="checkbox" id="accessHighContrast" /> High contrast</label>
-        <label class="pf-access-option"><input type="checkbox" id="accessDyslexiaFont" /> Dyslexia-friendly font</label>
-        <label class="pf-access-option"><input type="checkbox" id="accessReduceMotion" /> Reduce animations</label>
-        <label class="pf-access-option"><input type="checkbox" id="accessLightTheme" /> Light theme</label>
-        <button type="button" class="pf-access-reset" id="accessibilityReset">Reset settings</button>
-        <p class="pf-access-note" id="accessibilityStatus" role="status" aria-live="polite">Settings are saved on this device.</p>
-    </section>
 
     <main id="main-content" class="container pf-main" role="main" tabindex="-1">
         @if (TempData["Message"] is string message)
