@@ -146,3 +146,115 @@ a.pf-card:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(15,2
 .pf-login { max-width: 26rem; margin: 2rem auto; border-radius: 1rem; border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(15,27,45,.12); }
 .pf-error { padding: 3rem 1rem; }
 .pf-error-code { font-size: 5rem; font-weight: 800; color: var(--teal); line-height: 1; }
+
+
+
+/* =========================================================
+   UNDERTALE-INSPIRED RPG THEME — site-wide visual layer
+   ========================================================= */
+:root {
+    --ink:#f5f3ff; --ink-soft:#c8c9e8; --teal:#67d8ff; --teal-dark:#3498c7;
+    --amber:#ffd34d; --paper:#080b18; --card:#11182d; --line:#52608b;
+    --danger:#ff536b; --soul-red:#ff344d; --violet:#a78bfa; --panel:#0c1225;
+    --pixel-shadow: 5px 5px 0 #030611;
+}
+html { background:#080b18; scroll-behavior:smooth; }
+body {
+    color:#f5f3ff; background-color:#080b18;
+    background-image: radial-gradient(#29365e 1px,transparent 1px), radial-gradient(#182342 1px,transparent 1px);
+    background-position:0 0, 13px 17px; background-size:29px 29px,41px 41px;
+    font-family:"Courier New",Consolas,monospace; letter-spacing:.01em;
+}
+::selection { background:#ff344d; color:#fff; }
+a { color:#75dcff; text-decoration-color:#75dcff; text-underline-offset:3px; }
+a:hover { color:#ffd34d; }
+h1,h2,h3,h4,h5,h6 { color:#fff; font-family:"Courier New",Consolas,monospace; font-weight:800; letter-spacing:.035em; text-shadow:2px 2px 0 #38456e; }
+p,.text-muted,.small.text-muted { color:#b9c3e6 !important; }
+.pf-main { width:min(100% - 1.5rem,1140px); padding-top:2rem; padding-bottom:2.5rem; }
+
+/* Header / navigation */
+.pf-nav { background:#080b18; border-bottom:4px solid #52608b; min-height:76px; padding-block:.7rem; box-shadow:0 5px 0 #030611; }
+body.side-editor .pf-nav { background:#100e24; border-bottom-color:#a78bfa; }
+.pf-brand { color:#fff; font-family:"Courier New",monospace; font-size:1.2rem; letter-spacing:.16em; text-shadow:2px 2px #ff344d; }
+.pf-brand:hover,.pf-brand:focus { color:#ffd34d; }
+.pf-logo { display:none; }
+.pf-nav .nav-link { color:#dce5ff; font-weight:700; font-family:"Courier New",monospace; text-transform:uppercase; font-size:.88rem; }
+.pf-nav .nav-link:hover,.pf-nav .nav-link:focus { color:#ffd34d; text-shadow:0 0 8px #ffd34d; }
+.pf-nav .navbar-toggler { background:#11182d; border:2px solid #7180ad; border-radius:0; }
+.pf-nav .navbar-toggler-icon { filter:invert(1); }
+.pf-nav .btn { border-radius:0; }
+.pf-footer { background:#080b18; color:#9eabd4; border-top:3px solid #52608b; box-shadow:0 -4px 0 #030611; font-family:"Courier New",monospace; }
+
+/* Main RPG panels and banners */
+.pf-hero,.pf-banner,.card,.pf-card,.pf-formcard,.pf-login,.pf-empty,.pf-table {
+    background:#11182d; color:#f5f3ff; border:3px solid #52608b; border-radius:0;
+    box-shadow:var(--pixel-shadow); 
+}
+.pf-hero { background:radial-gradient(circle at 50% 35%,#1b2b50 0%,#0b1022 72%); border:4px solid #52608b; border-radius:0; box-shadow:8px 8px 0 #030611; }
+.pf-banner { background:linear-gradient(135deg,#171e3b,#0b1022); border-color:#a78bfa; }
+.pf-card { padding:1.25rem; transition:transform .12s steps(2,end),border-color .12s,box-shadow .12s; }
+a.pf-card:hover { color:#fff; border-color:#ffd34d; transform:translate(-2px,-2px); box-shadow:7px 7px 0 #030611,0 0 16px #ffd34d33; }
+.pf-course { border-top:3px solid #67d8ff; }
+.pf-cover { image-rendering:pixelated; border-bottom:3px solid #52608b; }
+.pf-cover-empty { background:#0b1022; color:#aab6df; }
+.pf-shot { border:3px solid #52608b; border-radius:0; box-shadow:5px 5px 0 #030611; }
+.pf-video { border:3px solid #52608b; border-radius:0; }
+.pf-empty { border-style:dashed; color:#b9c3e6; }
+.pf-code { background:#27345d; color:#fff; border:1px solid #7180ad; border-radius:0; font-family:monospace; }
+.pf-code-light { background:#27345d; }
+.pf-chip { background:#152c46; color:#8ce5ff; border:1px solid #397eaa; border-radius:0; font-family:monospace; }
+.pf-chip-light { background:#252044; color:#e4d8ff; border-color:#8b75d4; }
+.pf-count { color:#ffd34d; }
+.pf-side-tag { background:#a78bfa; color:#100e24; border-radius:0; font-family:monospace; font-weight:800; }
+
+/* Buttons: square pixel controls */
+.btn,.btn-lg,.btn-sm { border-radius:0 !important; font-family:"Courier New",monospace; font-weight:800; letter-spacing:.02em; text-transform:uppercase; box-shadow:3px 3px 0 #030611; transition:transform .1s steps(2,end),filter .1s; }
+.btn:hover { transform:translate(-1px,-1px); filter:brightness(1.12); box-shadow:4px 4px 0 #030611; }
+.btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 #030611; }
+.btn-primary { --bs-btn-bg:#273b69; --bs-btn-border-color:#7b96d8; --bs-btn-color:#fff; --bs-btn-hover-bg:#36538f; --bs-btn-hover-border-color:#a9c1ff; --bs-btn-active-bg:#1c2b50; }
+.btn-warning { --bs-btn-bg:#ffd34d; --bs-btn-border-color:#fff0a8; --bs-btn-color:#171326; --bs-btn-hover-bg:#ffe27a; --bs-btn-hover-border-color:#fff; --bs-btn-hover-color:#171326; }
+.btn-outline-secondary,.btn-outline-primary,.btn-outline-success,.btn-outline-danger,.btn-outline-light { --bs-btn-color:#dce5ff; --bs-btn-border-color:#7180ad; --bs-btn-hover-bg:#27345d; --bs-btn-hover-border-color:#ffd34d; --bs-btn-hover-color:#fff; }
+.btn-danger { --bs-btn-bg:#a51f3b; --bs-btn-border-color:#ff536b; --bs-btn-hover-bg:#c52a49; }
+.pf-pixel-button { border:3px solid #fff0a8; border-radius:0; box-shadow:4px 4px 0 #030611,0 0 16px #ffd34d44; }
+
+/* Inputs, forms, tables */
+.form-control,.form-select,.input-group-text,textarea.form-control {
+    background:#090f20; color:#f5f3ff; border:2px solid #52608b; border-radius:0;
+    font-family:"Courier New",monospace;
+}
+.form-control::placeholder { color:#7f8bb3; }
+.form-control:focus,.form-select:focus { background:#0d1529; color:#fff; border-color:#ffd34d; box-shadow:0 0 0 3px #ffd34d30; }
+.form-label { color:#e5e9ff; font-family:monospace; font-weight:700; text-transform:uppercase; font-size:.85rem; }
+.form-select option { background:#11182d; color:#fff; }
+.pf-table { background:#11182d; border:3px solid #52608b; color:#f5f3ff; }
+.pf-table table,.table { --bs-table-bg:transparent; --bs-table-color:#f5f3ff; --bs-table-border-color:#35436c; --bs-table-hover-bg:#1c2948; --bs-table-hover-color:#fff; }
+.pf-table thead,.pf-table thead th { background:#202d50; color:#ffd34d; border-color:#52608b; font-family:monospace; text-transform:uppercase; }
+.table td,.table th { border-color:#35436c; }
+.table-responsive { border:3px solid #52608b; box-shadow:5px 5px 0 #030611; }
+.pf-formcard,.pf-login { background:#11182d; border:3px solid #52608b; border-radius:0; box-shadow:6px 6px 0 #030611; }
+.card-body { color:#f5f3ff; }
+.pf-flash { background:#102b2b; color:#a8ffe8; border:2px solid #4ec9a7; border-left:6px solid #4ec9a7; border-radius:0; }
+.alert { border-radius:0; border-width:2px; }
+.alert-success { background:#102b2b; border-color:#4ec9a7; color:#a8ffe8; }
+.alert-danger,.pf-error-box,.validation-summary-errors { background:#351523; border:2px solid #ff536b; color:#ffd7df; border-radius:0; }
+.field-validation-error { color:#ff7185; }
+.input-validation-error { border-color:#ff536b !important; background:#351523 !important; color:#fff !important; }
+.badge { border-radius:0; }
+
+/* Pixel-style details, focus and responsive polish */
+:focus-visible { outline:3px dashed #ffd34d !important; outline-offset:3px; }
+hr { border-color:#52608b; opacity:1; }
+.breadcrumb,.pagination { font-family:monospace; }
+.page-link { background:#11182d; color:#8ce5ff; border-color:#52608b; border-radius:0 !important; }
+.page-link:hover { background:#27345d; color:#ffd34d; }
+@keyframes soul-pulse { 0%,100%{filter:drop-shadow(0 0 2px #ff344d);transform:scale(1)} 50%{filter:drop-shadow(0 0 9px #ff344d);transform:scale(1.12)} }
+.pf-soul { display:inline-block; color:#ff344d; font-size:1.5rem; line-height:1; animation:soul-pulse 1.2s steps(2,end) infinite; margin-right:.55rem; }
+@media(max-width:575.98px) {
+    .pf-main { width:calc(100% - 1rem); padding-top:1.25rem; }
+    .pf-hero { padding:1rem .75rem; }
+    .pf-nav .navbar-collapse { padding-top:1rem; }
+    .table-responsive { font-size:.82rem; }
+}
+@media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
