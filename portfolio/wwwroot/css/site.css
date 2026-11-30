@@ -273,3 +273,27 @@ hr { border-color:#52608b; opacity:1; }
     text-shadow:0 0 8px #ff344d99; flex:0 0 auto;
 }
 .pf-rpg-heading + p { color:#b9c3e6 !important; }
+
+
+/* Project thumbnails in the editor dashboard */
+.pf-project-thumb {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    flex: 0 0 3rem;
+    object-fit: cover;
+    image-rendering: pixelated;
+    border: 2px solid #7180ad;
+    background: #0b1022;
+    box-shadow: 2px 2px 0 #030611;
+}
+.pf-project-thumb-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffd34d;
+    font-size: 1.25rem;
+}
+@media (max-width: 575.98px) {
+    .pf-project-thumb { width: 2.5rem; height: 2.5rem; flex-basis: 2.5rem; }
+}
