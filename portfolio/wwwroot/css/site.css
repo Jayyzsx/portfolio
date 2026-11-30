@@ -258,3 +258,40 @@ hr { border-color:#52608b; opacity:1; }
 @media(prefers-reduced-motion:reduce) {
     *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
+
+
+
+/* Accessibility controls: additive layer; existing page copy is untouched. */
+.pf-skip-link { position:fixed; z-index:3000; top:.5rem; left:.5rem; padding:.75rem 1rem; background:#ffd34d; color:#101326; border:3px solid #101326; transform:translateY(-160%); }
+.pf-skip-link:focus { transform:translateY(0); }
+.pf-access-toggle { position:fixed; z-index:1040; right:1rem; bottom:1rem; background:#ff344d; color:#fff; border:3px solid #fff; padding:.7rem 1rem; font:700 .9rem "Courier New",monospace; box-shadow:4px 4px 0 #030611; }
+.pf-access-toggle:focus-visible,.pf-access-panel button:focus-visible,.pf-access-panel input:focus-visible { outline:3px dashed #ffd34d; outline-offset:3px; }
+.pf-access-panel { position:fixed; z-index:1050; right:1rem; bottom:4.5rem; width:min( min(360px, calc(100vw - 2rem)), 360px); max-height:min(78vh,620px); overflow:auto; padding:1rem; color:#f5f3ff; background:#11182d; border:3px solid #7180ad; box-shadow:7px 7px 0 #030611; font: .95rem "Courier New",monospace; }
+.pf-access-panel[hidden] { display:none; }
+.pf-access-heading { display:flex; align-items:center; justify-content:space-between; gap:.75rem; border-bottom:2px solid #52608b; padding-bottom:.5rem; margin-bottom:.8rem; }
+.pf-access-heading h2 { font-size:1.05rem; margin:0; color:#fff; }
+.pf-access-close { background:transparent; color:#fff; border:1px solid #7180ad; font-size:1.4rem; line-height:1; padding:.1rem .5rem; }
+.pf-access-group { margin:.8rem 0; }
+.pf-access-label { display:block; font-weight:700; margin-bottom:.4rem; }
+.pf-access-actions { display:flex; gap:.5rem; }
+.pf-access-actions button,.pf-access-reset { background:#273b69; color:#fff; border:2px solid #8ca4e5; padding:.45rem .7rem; font:700 .9rem "Courier New",monospace; }
+.pf-access-actions button[aria-pressed="true"] { background:#ffd34d; color:#101326; border-color:#fff; }
+.pf-access-option { display:flex; align-items:center; gap:.6rem; margin:.65rem 0; cursor:pointer; }
+.pf-access-option input { width:1.1rem; height:1.1rem; accent-color:#ff344d; }
+.pf-access-reset { width:100%; margin-top:.6rem; background:#7e2338; border-color:#ff7185; }
+.pf-access-note { margin:.75rem 0 0; color:#bdc9eb; font-size:.75rem; }
+html[data-text-size="large"] { font-size:112.5%; }
+html[data-text-size="larger"] { font-size:125%; }
+html.access-high-contrast { filter:contrast(1.45); }
+html.access-dyslexia, html.access-dyslexia body, html.access-dyslexia button, html.access-dyslexia input, html.access-dyslexia select, html.access-dyslexia textarea { font-family:Verdana,Arial,sans-serif !important; letter-spacing:.04em !important; line-height:1.65 !important; }
+html.access-reduce-motion *, html.access-reduce-motion *::before, html.access-reduce-motion *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+html.access-light { filter:none; }
+html.access-light body { background:#f7f7fb !important; color:#17182b !important; background-image:none !important; }
+html.access-light .pf-access-panel, html.access-light .pf-access-toggle { filter:none; }
+html.access-light .pf-access-panel { background:#fff; color:#17182b; border-color:#34446e; }
+html.access-light .pf-access-heading h2, html.access-light .pf-access-option { color:#17182b; }
+html.access-light .pf-access-note { color:#414765; }
+html.access-light .pf-main .pf-card, html.access-light .pf-main .card, html.access-light .pf-main .pf-empty { background:#fff !important; color:#17182b !important; }
+html.access-light .pf-main p, html.access-light .pf-main .text-muted { color:#333b55 !important; }
+@media(max-width:575.98px) { .pf-access-toggle { right:.65rem; bottom:.65rem; } .pf-access-panel { right:.65rem; bottom:4rem; } }
+@media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto !important; } *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
