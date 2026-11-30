@@ -7,7 +7,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - VJ Cacho Portfolio</title>
+    <title>PORTFOLIO</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
@@ -15,9 +15,9 @@
     <header>
         <nav class="navbar navbar-expand-md pf-nav">
             <div class="container">
-                <a class="pf-brand" asp-area="" asp-controller="Home" asp-action="Index">
-                    <span class="pf-logo">VJ</span>
-                    <span>Cacho<small>BSIT portfolio</small></span>
+                <a class="pf-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="Portfolio home">
+                    <img class="pf-logo" src="~/images/book-logo.svg" alt="" />
+                    <span class="pf-brand-title">PORTFOLIO</span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                         aria-controls="menu" aria-expanded="false" aria-label="Menu">
@@ -36,7 +36,6 @@
                         }
                     </ul>
                     <div class="d-flex align-items-center gap-2">
-                        @* The link that switches between the two sides *@
                         @if (inEditor)
                         {
                             <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Courses" asp-action="Index">👁 Viewer side</a>
