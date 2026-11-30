@@ -1,12 +1,13 @@
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "PORTFOLIO";
 }
 
 <section class="pf-hero text-center">
-    <div class="pf-monogram">VJ</div>
-    <h1>VJ V. Cacho</h1>
-    <p class="lead">BSIT 1 · ICB1 — my courses and the projects I built in them.</p>
+    <div class="pf-pixel-display">
+        <img src="~/images/pixel-portfolio.svg" alt="Animated pixel-art adventurer, glowing heart and open book" />
+    </div>
+    <p class="lead pf-hero-caption">BSIT 1 · ICB1 — my courses and the projects I built in them.</p>
     <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
-        <a asp-controller="Courses" asp-action="Index" class="btn btn-warning btn-lg">Browse my courses</a>
+        <a asp-controller="Courses" asp-action="Index" class="btn btn-warning btn-lg pf-pixel-button">Explore my work <span aria-hidden="true">▶</span></a>
     </div>
 </section>
