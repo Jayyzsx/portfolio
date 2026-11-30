@@ -264,3 +264,12 @@ hr { border-color:#52608b; opacity:1; }
 /* Skip navigation link */
 .pf-skip-link { position:fixed; z-index:3000; top:.5rem; left:.5rem; padding:.75rem 1rem; background:#ffd34d; color:#101326; border:3px solid #101326; transform:translateY(-160%); }
 .pf-skip-link:focus { transform:translateY(0); }
+
+
+/* Consistent Undertale-style RPG headings across every MVC view */
+.pf-rpg-heading { display:flex; align-items:center; gap:.55rem; }
+.pf-rpg-heading::before {
+    content:"♥"; color:#ff344d; font-size:.62em; line-height:1;
+    text-shadow:0 0 8px #ff344d99; flex:0 0 auto;
+}
+.pf-rpg-heading + p { color:#b9c3e6 !important; }
