@@ -1,0 +1,29 @@
+@* Browser-side check of the image box, line by line. The SERVER checks the same lines again with Regex.IsMatch.
+   It uses the SAME pattern (ImageUrlRules.Pattern), so both sides agree. *@
+<script>
+    (function () {
+        const rule = new RegExp(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(ImageUrlRules.Pattern)), "i");
+        const box = document.getElementById("ImageUrlsText");
+        const output = document.getElementById("imageLinesError");
+        if (!box || !output) return;
+
+        function problems() {
+            const found = [];
+            box.value.split("\n").map(l => l.trim()).filter(l => l.length > 0).forEach((line, i) => {
+                if (line.length > 300) found.push("Line " + (i + 1) + ": the URL is longer than 300 characters.");
+                else if (!rule.test(line)) found.push("Line " + (i + 1) + ": not a public image URL (http(s)://… ending in .jpg, .png, .gif, .webp or .svg).");
+            });
+            return found;
+        }
+
+        function show() {
+            const found = problems();
+            output.innerHTML = found.map(t => "⚠ " + t.replace(/</g, "&lt;")).join("<br>");
+            output.style.display = found.length ? "block" : "none";
+            return found.length === 0;
+        }
+
+        box.addEventListener("blur", show);
+        box.form.addEventListener("submit", function (e) { if (!show()) e.preventDefault(); });
+    })();
+</script>

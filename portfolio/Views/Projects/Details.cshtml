@@ -1,0 +1,50 @@
+@model ProjectDetails
+@{
+    ViewData["Title"] = Model.Project.Title;
+
+    // Turn a YouTube link into the address of an embeddable player.
+    var videoId = System.Text.RegularExpressions.Regex.Match(Model.Project.VideoUrl ?? "", @"(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})").Groups[1].Value;
+}
+
+<nav class="small mb-2">
+    <a asp-controller="Courses" asp-action="Index">Courses</a> ›
+    <a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Project.CourseId">@Model.Project.CourseCode</a>
+</nav>
+
+<h1 class="mb-1">@Model.Project.Title</h1>
+<p class="text-muted">@Model.Project.CourseTitle · @(Model.Project.CompletedOn?.ToString("MMMM d, yyyy") ?? "date not set")</p>
+
+@if (!string.IsNullOrWhiteSpace(Model.Project.Tools))
+{
+    <p><span class="pf-chip">🛠 @Model.Project.Tools</span></p>
+}
+<p class="pf-summary">@Model.Project.Summary</p>
+
+@if (videoId != "")
+{
+    <h2 class="h4 mt-4">Video</h2>
+    <div class="ratio ratio-16x9 pf-video">
+        <iframe src="https://www.youtube.com/embed/@videoId" title="Project demo" allowfullscreen></iframe>
+    </div>
+}
+
+<h2 class="h4 mt-4">Images (@Model.Images.Count)</h2>
+@if (Model.Images.Count == 0)
+{
+    <div class="pf-empty">This project has no images yet.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var image in Model.Images)
+        {
+            <div class="col-md-6">
+                <a href="@image.ImageUrl" target="_blank" rel="noopener">
+                    <img src="@image.ImageUrl" alt="@Model.Project.Title, image @(image.SortOrder + 1)" class="pf-shot" loading="lazy" />
+                </a>
+            </div>
+        }
+    </div>
+}
+
+<a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Project.CourseId" class="btn btn-outline-secondary mt-4">← Back to @Model.Project.CourseCode</a>

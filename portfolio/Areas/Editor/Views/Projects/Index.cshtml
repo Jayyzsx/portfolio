@@ -1,0 +1,42 @@
+@model List<Project>
+@{
+    ViewData["Title"] = "Editor · Projects";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-0">Projects <span class="pf-side-tag">editor</span></h1>
+        <p class="text-muted mb-0">@Model.Count project(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">➕ Add a project</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle pf-table">
+        <thead>
+            <tr>
+                <th>Project</th>
+                <th>Course</th>
+                <th class="text-center">Images</th>
+                <th class="text-center">Video</th>
+                <th class="text-end" style="width:20rem"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var project in Model)
+            {
+                <tr>
+                    <td>@project.Title</td>
+                    <td><span class="pf-code">@project.CourseCode</span></td>
+                    <td class="text-center">@project.ImageCount</td>
+                    <td class="text-center">@(project.VideoUrl != null ? "▶" : "—")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-controller="Images" asp-action="Index" asp-route-projectId="@project.ProjectId" class="btn btn-sm btn-outline-primary">Images</a>
+                        <a asp-action="Edit" asp-route-id="@project.ProjectId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@project.ProjectId" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

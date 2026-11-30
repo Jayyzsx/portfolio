@@ -1,0 +1,31 @@
+@model LoginForm
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<div class="pf-login card">
+    <div class="card-body">
+        <h1 class="h4 mb-1">✏ Editor sign in</h1>
+        <p class="text-muted small">Only the owner of this portfolio can add, edit or delete.</p>
+
+        <form asp-action="Login" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+            <div asp-validation-summary="ModelOnly" class="pf-error-box"></div>
+
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">User name</label>
+                <input asp-for="Username" class="form-control" autocomplete="username" />
+                <span asp-validation-for="Username"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Password</label>
+                <input asp-for="Password" type="password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Password"></span>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Sign in</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

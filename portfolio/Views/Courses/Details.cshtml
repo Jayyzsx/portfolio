@@ -1,0 +1,45 @@
+@model CourseDetails
+@{
+    ViewData["Title"] = Model.Course.Code;
+}
+
+<section class="pf-banner mb-4">
+    <span class="pf-code pf-code-light">@Model.Course.Code</span>
+    <h1 class="mt-2 mb-1">@Model.Course.Title</h1>
+    <p class="mb-2">@Model.Course.Description</p>
+    <span class="pf-chip pf-chip-light">@Model.Course.SchoolYear · @(Model.Course.Semester == 3 ? "Summer" : "Semester " + Model.Course.Semester)</span>
+</section>
+
+<h2 class="h4 mb-3">Projects (@Model.Projects.Count)</h2>
+
+@if (Model.Projects.Count == 0)
+{
+    <div class="pf-empty">No projects in this course yet.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var project in Model.Projects)
+        {
+            <div class="col-md-6 col-lg-4">
+                <a asp-controller="Projects" asp-action="Details" asp-route-id="@project.ProjectId" class="pf-card d-block h-100 text-decoration-none p-0 overflow-hidden">
+                    @if (project.CoverUrl != null)
+                    {
+                        <img src="@project.CoverUrl" alt="@project.Title" class="pf-cover" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="pf-cover pf-cover-empty">No image</div>
+                    }
+                    <div class="p-3">
+                        <h3 class="h5">@project.Title</h3>
+                        <p class="small text-muted mb-1">@project.Tools</p>
+                        <p class="small mb-0">@(project.CompletedOn?.ToString("MMM d, yyyy") ?? "—") · @project.ImageCount image(s)@(project.VideoUrl != null ? " · ▶ video" : "")</p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}
+
+<a asp-action="Index" class="btn btn-outline-secondary mt-4">← All courses</a>

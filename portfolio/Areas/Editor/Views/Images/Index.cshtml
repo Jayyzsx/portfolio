@@ -1,0 +1,39 @@
+@model ProjectDetails
+@{
+    ViewData["Title"] = "Editor · Images";
+}
+
+<nav class="small mb-2"><a asp-controller="Projects" asp-action="Index">Projects</a> › @Model.Project.Title</nav>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-0">Images <span class="pf-side-tag">editor</span></h1>
+        <p class="text-muted mb-0">@Model.Project.Title · @Model.Images.Count image(s)</p>
+    </div>
+    <a asp-action="Create" asp-route-projectId="@Model.Project.ProjectId" class="btn btn-primary">➕ Add an image</a>
+</div>
+
+@if (Model.Images.Count == 0)
+{
+    <div class="pf-empty">No images yet.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var image in Model.Images)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="pf-card p-0 overflow-hidden h-100">
+                    <img src="@image.ImageUrl" alt="Image @(image.SortOrder + 1)" class="pf-cover" loading="lazy" />
+                    <div class="p-3">
+                        <div class="small text-muted text-break mb-2">#@image.SortOrder · @image.ImageUrl</div>
+                        <a asp-action="Edit" asp-route-id="@image.ImageId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@image.ImageId" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<a asp-controller="Projects" asp-action="Index" class="btn btn-outline-secondary mt-4">← Back to projects</a>

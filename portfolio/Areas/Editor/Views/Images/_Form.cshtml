@@ -1,0 +1,18 @@
+@model ProjectImage
+
+<div asp-validation-summary="ModelOnly" class="pf-error-box"></div>
+<input type="hidden" asp-for="ImageId" />
+<input type="hidden" asp-for="ProjectId" />
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="ImageUrl" class="form-label">Image URL (public)</label>
+        <input asp-for="ImageUrl" class="form-control pf-mono" placeholder="https://xxxx.supabase.co/storage/v1/object/public/portfolio/shot1.png" />
+        <span asp-validation-for="ImageUrl"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="SortOrder" class="form-label">Order (0 shows first)</label>
+        <input asp-for="SortOrder" type="number" class="form-control" />
+        <span asp-validation-for="SortOrder"></span>
+    </div>
+</div>

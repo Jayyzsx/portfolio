@@ -1,0 +1,51 @@
+@model ProjectForm
+
+<div asp-validation-summary="ModelOnly" class="pf-error-box"></div>
+<input type="hidden" asp-for="ProjectId" />
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="CourseId" class="form-label">Course</label>
+        <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select">
+            <option value="">(choose a course)</option>
+        </select>
+        <span asp-validation-for="CourseId"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CompletedOn" class="form-label">Completed on</label>
+        <input asp-for="CompletedOn" class="form-control" />
+        <span asp-validation-for="CompletedOn"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Title" class="form-label">Title</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Summary" class="form-label">Summary</label>
+        <textarea asp-for="Summary" class="form-control" rows="3"></textarea>
+        <span asp-validation-for="Summary"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Tools" class="form-label">Tools used</label>
+        <input asp-for="Tools" class="form-control" placeholder="ASP.NET Core MVC, PostgreSQL" />
+        <span asp-validation-for="Tools"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="VideoUrl" class="form-label">YouTube link (optional)</label>
+        <input asp-for="VideoUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=..." />
+        <span asp-validation-for="VideoUrl"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="ImageUrlsText" class="form-label">Image URLs, one per line</label>
+        <textarea asp-for="ImageUrlsText" class="form-control pf-mono" rows="5"
+                  placeholder="https://xxxx.supabase.co/storage/v1/object/public/portfolio/shot1.png"></textarea>
+        <div class="form-text">Public links only (a public Supabase Storage bucket or your repository). Each must end in .jpg, .png, .gif, .webp or .svg.</div>
+        <div id="imageLinesError" class="field-validation-error" style="display:none"></div>
+        @* Show EVERY message for the box (one per bad line), not only the first. *@
+        @foreach (var error in ViewData.ModelState["ImageUrlsText"]?.Errors ?? new Microsoft.AspNetCore.Mvc.ModelBinding.ModelErrorCollection())
+        {
+            <div class="field-validation-error">@error.ErrorMessage</div>
+        }
+    </div>
+</div>

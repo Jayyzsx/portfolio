@@ -1,8 +1,12 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="pf-hero text-center">
+    <div class="pf-monogram">VJ</div>
+    <h1>VJ V. Cacho</h1>
+    <p class="lead">BSIT 1 · ICB1 — my courses and the projects I built in them.</p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap mt-4">
+        <a asp-controller="Courses" asp-action="Index" class="btn btn-warning btn-lg">Browse my courses</a>
+    </div>
+</section>

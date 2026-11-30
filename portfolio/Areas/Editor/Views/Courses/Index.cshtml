@@ -1,0 +1,42 @@
+@model List<Course>
+@{
+    ViewData["Title"] = "Editor · Courses";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-0">Courses <span class="pf-side-tag">editor</span></h1>
+        <p class="text-muted mb-0">@Model.Count course(s)</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">➕ Add a course</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle pf-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Title</th>
+                <th>School year</th>
+                <th class="text-center">Projects</th>
+                <th class="text-end" style="width:15rem"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var course in Model)
+            {
+                <tr>
+                    <td><span class="pf-code">@course.Code</span></td>
+                    <td>@course.Title</td>
+                    <td>@course.SchoolYear · Sem @course.Semester</td>
+                    <td class="text-center">@course.ProjectCount</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-controller="Projects" asp-action="Create" asp-route-courseId="@course.CourseId" class="btn btn-sm btn-outline-success">+ Project</a>
+                        <a asp-action="Edit" asp-route-id="@course.CourseId" class="btn btn-sm btn-outline-secondary">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@course.CourseId" class="btn btn-sm btn-outline-danger">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

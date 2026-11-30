@@ -1,50 +1,78 @@
-﻿<!DOCTYPE html>
+@{
+    // Which side are we on? The editor pages live in the "Editor" area.
+    var inEditor = (string?)ViewContext.RouteData.Values["area"] == "Editor";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - portfolio</title>
-    <script type="importmap"></script>
+    <title>@ViewData["Title"] - VJ Cacho Portfolio</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/portfolio.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(inEditor ? "side-editor" : "side-viewer")">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">portfolio</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-md pf-nav">
+            <div class="container">
+                <a class="pf-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="pf-logo">VJ</span>
+                    <span>Cacho<small>BSIT portfolio</small></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+                        aria-controls="menu" aria-expanded="false" aria-label="Menu">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div id="menu" class="collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto">
+                        @if (inEditor)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="Editor" asp-controller="Courses" asp-action="Index">Courses</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-area="Editor" asp-controller="Projects" asp-action="Index">Projects</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Courses" asp-action="Index">Courses</a></li>
+                        }
                     </ul>
+                    <div class="d-flex align-items-center gap-2">
+                        @* The link that switches between the two sides *@
+                        @if (inEditor)
+                        {
+                            <a class="btn btn-sm btn-outline-light" asp-area="" asp-controller="Courses" asp-action="Index">👁 Viewer side</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-sm btn-warning" asp-area="Editor" asp-controller="Courses" asp-action="Index">✏ Editor side</a>
+                        }
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-light">Sign out</button>
+                            </form>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - portfolio - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    <main class="container pf-main" role="main">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert alert-success pf-flash" role="status">✔ @message</div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="pf-footer">
+        <div class="container text-center py-3">
+            &copy; 2026 VJ V. Cacho · BSIT 1 · ICB1 · Built with ASP.NET Core MVC and PostgreSQL
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
