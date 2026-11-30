@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="title desc">
+<title id="title">Animated pixel portfolio scene</title><desc id="desc">Retro pixel-art adventurer, pulsing red heart, sparkling stars and open book.</desc>
+<style>
+.pixel{shape-rendering:crispEdges}.star{fill:#e9eaff;animation:twinkle 1.4s steps(2,end) infinite alternate}.heart{fill:#ff344d;transform-box:fill-box;transform-origin:center;animation:beat .85s steps(2,end) infinite}.float{animation:float 1.8s steps(3,end) infinite}
+@keyframes beat{to{transform:scale(1.2)}}@keyframes twinkle{to{opacity:.2}}@keyframes float{50%{transform:translateY(-7px)}}
+text{font-family:monospace;font-weight:bold;letter-spacing:7px;fill:#fff}
+</style>
+<rect width="960" height="360" rx="18" fill="#080d1b"/>
+<path d="M34 78V35H926V78M34 282v43h892v-43" fill="none" stroke="#414b80" stroke-width="4" stroke-dasharray="12 7"/>
+<g class="pixel star"><path d="M92 106h8v24h-8zM84 114h24v8H84zM855 92h8v24h-8zM847 100h24v8h-24zM740 292h8v20h-8zM734 298h20v8h-20z"/></g>
+<g class="pixel float" transform="translate(110 145)">
+<path fill="#171e3b" d="M35 0h45v10H35zM20 10h15v15H20zM80 10h15v15H80zM10 25h90v15H10zM0 40h110v60H0zM15 100h80v15H15zM25 115h20v40H25zM70 115h20v40H70z"/>
+<path fill="#b7c5ff" d="M35 0h45v8H35zM20 10h15v15H20zM80 10h15v15H80zM10 25h15v15H10zM95 25h15v15H95zM0 40h10v45H0zM100 40h10v45h-10z"/>
+<path fill="#32447c" d="M10 48h90v44H10z"/><path fill="#d8ddff" d="M22 54h66v8H22zM22 70h66v8H22z"/>
+<path fill="#b13b91" d="M18 88h74v12H18z"/><path fill="#344d9a" d="M15 100h80v15H15z"/><path fill="#b7c5ff" d="M25 115h20v40H25zM70 115h20v40H70z"/>
+</g>
+<g class="heart" transform="translate(480 80)"><path d="M0 12h12V0h24v12h12v24H36v12H12V36H0z"/></g>
+<g class="pixel" transform="translate(770 132)">
+<path fill="#dce5ff" d="M0 0h48v8H8v64H0zM56 8h40v-8h8v72h-8V16H56z"/><path fill="#273969" d="M8 12h36v52H8zM60 12h36v52H60z"/>
+<path fill="none" stroke="#dce5ff" stroke-width="5" d="M14 24q14-8 28 2M14 38q14-8 28 2M66 26q14-8 24-2M66 40q14-8 24-2M52 8v64"/>
+</g>
+<text x="480" y="220" font-size="55" text-anchor="middle">PORTFOLIO</text>
+<path d="M40 326h880" stroke="#5263a4" stroke-width="5" stroke-dasharray="8 8"/>
+<g fill="#ffc629"><path d="M215 282h8v8h-8zM230 292h8v8h-8zM720 276h8v8h-8zM735 286h8v8h-8z"/></g>
+</svg>
