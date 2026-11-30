@@ -1,4 +1,4 @@
-/* ===== VJ Cacho portfolio: midnight navy, teal and amber on warm paper ===== */
+/* ===== Portfolio theme: midnight navy, teal and amber on warm paper ===== */
 :root {
     --ink: #0f1b2d;
     --ink-soft: #243653;
@@ -11,7 +11,7 @@
     --danger: #b42318;
 }
 
-html { min-height: 100%; }
+html { min-height: 100%; scroll-behavior: smooth; }
 body {
     min-height: 100vh;
     display: flex;
@@ -24,20 +24,46 @@ body {
 a { color: var(--teal-dark); }
 h1, h2, h3 { font-weight: 700; letter-spacing: -.01em; }
 
-/* ----- navbar: navy on the viewer side, deep teal on the editor side ----- */
-.pf-nav { background: var(--ink); border-bottom: 4px solid var(--teal); }
-body.side-editor .pf-nav { background: #0b3b38; border-bottom-color: var(--amber); }
-.pf-nav .nav-link { color: #dbe4f0; font-weight: 600; }
-.pf-nav .nav-link:hover { color: #fff; }
-.pf-nav .navbar-toggler { border-color: rgba(255,255,255,.4); background: #fff; }
-.pf-brand { display: flex; align-items: center; gap: .65rem; color: #fff; text-decoration: none; font-weight: 700; line-height: 1.1; }
-.pf-brand:hover { color: #fff; }
-.pf-brand small { display: block; font-size: .65rem; letter-spacing: .18em; text-transform: uppercase; font-weight: 400; opacity: .7; }
-.pf-logo, .pf-monogram {
-    display: inline-flex; align-items: center; justify-content: center;
-    background: var(--amber); color: var(--ink); font-weight: 800; border-radius: 50%;
+/* ----- responsive header ----- */
+.pf-nav {
+    background: var(--ink);
+    border-bottom: 4px solid var(--teal);
+    min-height: 76px;
+    padding-block: .7rem;
 }
-.pf-logo { width: 2.5rem; height: 2.5rem; font-size: 1rem; }
+body.side-editor .pf-nav { background: #0b3b38; border-bottom-color: var(--amber); }
+.pf-nav .nav-link { color: #dbe4f0; font-weight: 600; transition: color .2s ease; }
+.pf-nav .nav-link:hover, .pf-nav .nav-link:focus { color: #fff; }
+.pf-nav .navbar-toggler { border-color: rgba(255,255,255,.4); background: #fff; }
+.pf-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .75rem;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: .12em;
+    font-size: 1.15rem;
+    white-space: nowrap;
+}
+.pf-brand:hover, .pf-brand:focus { color: var(--amber); }
+.pf-logo {
+    display: block;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    flex: 0 0 48px;
+    filter: drop-shadow(0 3px 5px rgba(0,0,0,.2));
+}
+.pf-brand-title { display: inline-block; }
+@media (max-width: 575.98px) {
+    .pf-nav .container { gap: .5rem; }
+    .pf-brand { gap: .5rem; font-size: 1rem; letter-spacing: .08em; }
+    .pf-logo { width: 42px; height: 42px; flex-basis: 42px; }
+    .pf-nav .navbar-collapse { padding-top: .85rem; }
+    .pf-nav .navbar-collapse > .d-flex { align-items: flex-start !important; flex-wrap: wrap; }
+}
 
 /* ----- footer ----- */
 .pf-footer { flex-shrink: 0; background: var(--ink); color: #9fb0c8; font-size: .85rem; }
@@ -87,7 +113,7 @@ a.pf-card:hover { transform: translateY(-4px); box-shadow: 0 10px 22px rgba(15,2
 .btn-warning { --bs-btn-bg: var(--amber); --bs-btn-border-color: var(--amber); --bs-btn-color: var(--ink); --bs-btn-hover-bg: #dd8c05; --bs-btn-hover-border-color: #dd8c05; --bs-btn-hover-color: var(--ink); }
 .form-control:focus, .form-select:focus { border-color: var(--teal); box-shadow: 0 0 0 .2rem rgba(13,148,136,.2); }
 
-/* ----- messages: every form, every page ----- */
+/* ----- validation ----- */
 .field-validation-error { display: block; margin-top: .3rem; font-size: .85rem; font-weight: 600; color: var(--danger); }
 .field-validation-error::before { content: "⚠ "; }
 .input-validation-error { border-color: var(--danger) !important; background: #fff6f5 !important; }
