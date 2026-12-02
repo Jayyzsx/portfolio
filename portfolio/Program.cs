@@ -10,7 +10,18 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection in user secrets (see GUIDE.md).");
 
-builder.Services.AddSingleton(NpgsqlDataSource.Create(connectionString));
+// Transaction Pooler (port 6543) compatible settings. Keep automatic prepared statements
+// disabled because transaction pooling does not guarantee a stable backend session.
+var npgsqlConnectionString = new NpgsqlConnectionStringBuilder(connectionString)
+{
+    Timeout = 15,
+    CommandTimeout = 30,
+    MaxAutoPrepare = 0,
+    TcpKeepAlive = true
+}.ConnectionString;
+
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(npgsqlConnectionString);
+builder.Services.AddSingleton(dataSourceBuilder.Build());
 
 // ---- One repository class per table ----------------------------------------------------------
 builder.Services.AddScoped<CourseRepository>();
