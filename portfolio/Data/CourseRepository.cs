@@ -63,7 +63,7 @@ public class CourseRepository
 
         // A short-lived network interruption can leave a pooled connection unusable.
         // Retry this read once after clearing that connection from the pool.
-        for (var attempt = 1; attempt <= 2; attempt++)
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
             NpgsqlConnection? connection = null;
             try
@@ -74,7 +74,7 @@ public class CourseRepository
                 await using var reader = await command.ExecuteReaderAsync();
                 return await reader.ReadAsync() ? ReadCourse(reader) : null;
             }
-            catch (Exception ex) when (attempt == 1 && IsTransientReadFailure(ex))
+            catch (Exception ex) when (attempt < 3 && IsTransientReadFailure(ex))
             {
                 _logger.LogWarning(ex,
                     "Transient PostgreSQL read failure while loading course {CourseId}. Clearing the pooled connection and retrying once.",
@@ -84,6 +84,8 @@ public class CourseRepository
                 {
                     NpgsqlConnection.ClearPool(connection);
                 }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
             }
             finally
             {
@@ -94,8 +96,8 @@ public class CourseRepository
             }
         }
 
-        // The second attempt failed; allow the original exception to reach the normal error handler.
-        throw new InvalidOperationException($"Unable to load course {id} after retrying a transient database read failure.");
+        // All retry attempts failed; allow the final database exception to reach the normal error handler.
+        throw new InvalidOperationException($"Unable to load course {id} after retrying transient database read failures.");
     }
 
     private static bool IsTransientReadFailure(Exception exception)
