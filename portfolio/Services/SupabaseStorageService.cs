@@ -31,11 +31,12 @@ public sealed class SupabaseStorageService
     private string EncodePath(string path) =>
         string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
 
-    public async Task<string> UploadAsync(long projectId, IFormFile file, CancellationToken cancellationToken = default)
+    public async Task<string> UploadAsync(long? projectId, IFormFile file, CancellationToken cancellationToken = default)
     {
         if (file == null || file.Length == 0) throw new ArgumentException("The image file is empty.", nameof(file));
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
-        var objectPath = $"projects/{projectId}/{Guid.NewGuid():N}{extension}";
+        var folder = projectId.HasValue && projectId.Value > 0 ? projectId.Value.ToString() : "new";
+        var objectPath = $"projects/{folder}/{Guid.NewGuid():N}{extension}";
         var url = $"{_url}/storage/v1/object/{BucketSegment}/{EncodePath(objectPath)}";
 
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
