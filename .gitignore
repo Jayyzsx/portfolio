@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# User-uploaded portfolio project images (stored on the app server)
+portfolio/wwwroot/uploads/projects/
