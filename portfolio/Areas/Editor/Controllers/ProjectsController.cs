@@ -14,12 +14,74 @@ public class ProjectsController : EditorController
     private readonly ProjectRepository _projects;
     private readonly ProjectImageRepository _images;
     private readonly CourseRepository _courses;
+    private readonly IWebHostEnvironment _environment;
 
-    public ProjectsController(ProjectRepository projects, ProjectImageRepository images, CourseRepository courses)
+    private const long MaxImageBytes = 8 * 1024 * 1024;
+    private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+        { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
+
+    public ProjectsController(ProjectRepository projects, ProjectImageRepository images,
+        CourseRepository courses, IWebHostEnvironment environment)
     {
         _projects = projects;
         _images = images;
         _courses = courses;
+        _environment = environment;
+    }
+
+    // Save uploaded image files to local project storage. Only generated filenames are used.
+    private async Task<List<string>> SaveUploadedImagesAsync(ProjectForm form)
+    {
+        var savedUrls = new List<string>();
+        if (form.ImageFiles == null || form.ImageFiles.Count == 0) return savedUrls;
+
+        if (form.ImageFiles.Count > 10)
+        {
+            ModelState.AddModelError(nameof(ProjectForm.ImageFiles), "Upload at most 10 images at a time.");
+            return savedUrls;
+        }
+
+        var folder = Path.Combine(_environment.WebRootPath ?? "wwwroot", "uploads", "projects");
+        Directory.CreateDirectory(folder);
+
+        foreach (var file in form.ImageFiles.Where(x => x.Length > 0))
+        {
+            var extension = Path.GetExtension(file.FileName);
+            if (!AllowedImageExtensions.Contains(extension))
+            {
+                ModelState.AddModelError(nameof(ProjectForm.ImageFiles),
+                    $"{file.FileName}: use JPG, PNG, GIF or WebP images.");
+                continue;
+            }
+            if (file.Length > MaxImageBytes)
+            {
+                ModelState.AddModelError(nameof(ProjectForm.ImageFiles),
+                    $"{file.FileName}: each image must be 8 MB or smaller.");
+                continue;
+            }
+
+            var storedName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
+            var fullPath = Path.Combine(folder, storedName);
+            await using (var stream = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write))
+            {
+                await file.CopyToAsync(stream);
+            }
+            savedUrls.Add($"/uploads/projects/{storedName}");
+        }
+        return savedUrls;
+    }
+
+    private async Task RemoveLocalFilesAsync(IEnumerable<string> urls)
+    {
+        var root = Path.GetFullPath(Path.Combine(_environment.WebRootPath ?? "wwwroot", "uploads", "projects"));
+        foreach (var url in urls.Where(x => x.StartsWith("/uploads/projects/", StringComparison.Ordinal)))
+        {
+            var name = Path.GetFileName(url);
+            var path = Path.GetFullPath(Path.Combine(root, name));
+            if (path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal) && System.IO.File.Exists(path))
+                System.IO.File.Delete(path);
+        }
+        await Task.CompletedTask;
     }
 
     // Fills the course dropdown of the form from the database.
@@ -79,16 +141,30 @@ public class ProjectsController : EditorController
             return View(form);
         }
 
+        var uploadedUrls = await SaveUploadedImagesAsync(form);
+        if (!ModelState.IsValid)
+        {
+            await RemoveLocalFilesAsync(uploadedUrls);
+            await FillCoursesAsync();
+            return View(form);
+        }
+        imageUrls.AddRange(uploadedUrls);
+
         try
         {
             await _projects.AddWithImagesAsync(ToProject(form), imageUrls);
         }
         catch (PostgresException ex) when (DbErrors.IsKnown(ex))
         {
-            // The transaction was rolled back inside the repository: NOTHING was saved.
+            await RemoveLocalFilesAsync(uploadedUrls);
             DbErrors.Add(ModelState, ex);
             await FillCoursesAsync();
             return View(form);
+        }
+        catch
+        {
+            await RemoveLocalFilesAsync(uploadedUrls);
+            throw;
         }
 
         TempData["Message"] = $"Project \"{form.Title}\" was added with {imageUrls.Count} image(s).";
@@ -138,16 +214,30 @@ public class ProjectsController : EditorController
             return View(form);
         }
 
+        var uploadedUrls = await SaveUploadedImagesAsync(form);
+        if (!ModelState.IsValid)
+        {
+            await RemoveLocalFilesAsync(uploadedUrls);
+            await FillCoursesAsync();
+            return View(form);
+        }
+        imageUrls.AddRange(uploadedUrls);
+
         try
         {
             await _projects.UpdateWithImagesAsync(ToProject(form), imageUrls);
         }
         catch (PostgresException ex) when (DbErrors.IsKnown(ex))
         {
-            // Rolled back: the project and its OLD images are exactly as they were.
+            await RemoveLocalFilesAsync(uploadedUrls);
             DbErrors.Add(ModelState, ex);
             await FillCoursesAsync();
             return View(form);
+        }
+        catch
+        {
+            await RemoveLocalFilesAsync(uploadedUrls);
+            throw;
         }
 
         TempData["Message"] = $"Project \"{form.Title}\" was saved.";
@@ -170,8 +260,10 @@ public class ProjectsController : EditorController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(long id)
     {
+        var images = await _images.GetByProjectAsync(id);
         await _projects.DeleteAsync(id);
-        TempData["Message"] = "The project and its images were deleted.";
+        await RemoveLocalFilesAsync(images.Select(x => x.ImageUrl));
+        TempData["Message"] = "The project and its stored images were deleted.";
         return RedirectToAction(nameof(Index));
     }
 }
