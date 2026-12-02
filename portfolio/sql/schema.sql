@@ -39,7 +39,7 @@ CREATE TABLE portfolio.project (
 );
 
 -- PROJECT_IMAGE: one project can have many images.
--- Local images are stored under wwwroot/uploads/projects; the database stores their URL path.
+-- Images are stored in Supabase Storage (or another public image host); PostgreSQL stores public URLs.
 -- External public image URLs are also supported.
 CREATE TABLE portfolio.project_image (
     image_id   BIGINT       GENERATED ALWAYS AS IDENTITY,
