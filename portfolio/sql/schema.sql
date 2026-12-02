@@ -35,11 +35,12 @@ CREATE TABLE portfolio.project (
     CONSTRAINT uq_project_course_title UNIQUE (course_id, title),
     CONSTRAINT ck_project_title_len    CHECK (char_length(btrim(title)) >= 3),
     CONSTRAINT ck_project_video_url    CHECK (video_url IS NULL OR video_url ~
-        '^https?://(www\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/)[A-Za-z0-9_-]{11}([&?#/].*)?$')
+        '^https?://(www\\.)?(youtube\\.com/(watch\\?v=|shorts/)|youtu\\.be/)[A-Za-z0-9_-]{11}([&?#/].*)?$')
 );
 
--- PROJECT_IMAGE: a project has many images, so they get a table of their own.
--- ON DELETE CASCADE: the images belong to the project and go with it.
+-- PROJECT_IMAGE: one project can have many images.
+-- Local images are stored under wwwroot/uploads/projects; the database stores their URL path.
+-- External public image URLs are also supported.
 CREATE TABLE portfolio.project_image (
     image_id   BIGINT       GENERATED ALWAYS AS IDENTITY,
     project_id BIGINT       NOT NULL,
@@ -49,17 +50,11 @@ CREATE TABLE portfolio.project_image (
     CONSTRAINT fk_image_project       FOREIGN KEY (project_id)
                                       REFERENCES portfolio.project (project_id) ON DELETE CASCADE,
     CONSTRAINT uq_image_project_url   UNIQUE (project_id, image_url),
-    CONSTRAINT ck_image_url           CHECK (image_url ~* '^(/uploads/projects/[a-f0-9]{32}\.(jpe?g|png|gif|webp)|https?://[^[:space:]]+\.(jpe?g|png|gif|webp|svg)(\?[^[:space:]]*)?)
-    CONSTRAINT ck_image_sort_order    CHECK (sort_order >= 0)
+    CONSTRAINT ck_image_url CHECK (
+        image_url ~* '^(/uploads/projects/[a-f0-9]{32}\\.(jpe?g|png|gif|webp)|https?://[^[:space:]]+\\.(jpe?g|png|gif|webp|svg)(\\?[^[:space:]]*)?)$'
+    ),
+    CONSTRAINT ck_image_sort_order CHECK (sort_order >= 0)
 );
 
--- Speeds up "the projects of one course" and "the images of one project".
-CREATE INDEX ix_project_course ON portfolio.project (course_id);
-CREATE INDEX ix_image_project  ON portfolio.project_image (project_id);
-),
-    CONSTRAINT ck_image_sort_order    CHECK (sort_order >= 0)
-);
-
--- Speeds up "the projects of one course" and "the images of one project".
 CREATE INDEX ix_project_course ON portfolio.project (course_id);
 CREATE INDEX ix_image_project  ON portfolio.project_image (project_id);
