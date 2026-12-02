@@ -12,11 +12,22 @@ public class ImagesController : EditorController
 {
     private readonly ProjectRepository _projects;
     private readonly ProjectImageRepository _images;
+    private readonly IWebHostEnvironment _environment;
 
-    public ImagesController(ProjectRepository projects, ProjectImageRepository images)
+    public ImagesController(ProjectRepository projects, ProjectImageRepository images, IWebHostEnvironment environment)
     {
         _projects = projects;
         _images = images;
+        _environment = environment;
+    }
+
+    private void RemoveStoredImage(string url)
+    {
+        if (!url.StartsWith("/uploads/projects/", StringComparison.Ordinal)) return;
+        var root = Path.GetFullPath(Path.Combine(_environment.WebRootPath ?? "wwwroot", "uploads", "projects"));
+        var path = Path.GetFullPath(Path.Combine(root, Path.GetFileName(url)));
+        if (path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal) && System.IO.File.Exists(path))
+            System.IO.File.Delete(path);
     }
 
     // GET /Editor/Images?projectId=5 : the images of one project.
@@ -149,7 +160,8 @@ public class ImagesController : EditorController
         }
 
         await _images.DeleteAsync(id);
-        TempData["Message"] = "The image was deleted.";
+        RemoveStoredImage(image.ImageUrl);
+        TempData["Message"] = "The image and its stored file were deleted.";
         return RedirectToAction(nameof(Index), new { projectId = image.ProjectId });
     }
 }
