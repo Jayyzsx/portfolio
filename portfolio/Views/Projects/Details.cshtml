@@ -39,7 +39,7 @@ else
         @foreach (var image in Model.Images)
         {
             <div class="col-md-6">
-                <a href="@image.ImageUrl" target="_blank" rel="noopener">
+                <a href="@image.ImageUrl" target="_blank" rel="noopener" class="pf-lightbox-trigger">
                     <img src="@image.ImageUrl" alt="@Model.Project.Title, image @(image.SortOrder + 1)" class="pf-shot" loading="lazy" />
                 </a>
             </div>
