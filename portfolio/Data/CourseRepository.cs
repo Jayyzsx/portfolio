@@ -62,7 +62,7 @@ public class CourseRepository
             "FROM portfolio.course WHERE course_id = @id;";
 
         // A short-lived network interruption can leave a pooled connection unusable.
-        // Retry this read once after clearing that connection from the pool.
+        // Retry this read up to two times after clearing a failed connection from the pool.
         for (var attempt = 1; attempt <= 3; attempt++)
         {
             NpgsqlConnection? connection = null;
@@ -77,7 +77,7 @@ public class CourseRepository
             catch (Exception ex) when (attempt < 3 && IsTransientReadFailure(ex))
             {
                 _logger.LogWarning(ex,
-                    "Transient PostgreSQL read failure while loading course {CourseId}. Clearing the pooled connection and retrying once.",
+                    "Transient PostgreSQL read failure while loading course {CourseId}. Clearing the pooled connection before a bounded retry.",
                     id);
 
                 if (connection is not null)
