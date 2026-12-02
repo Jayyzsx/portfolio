@@ -7,10 +7,12 @@ namespace portfolio.Data;
 public class ProjectRepository
 {
     private readonly NpgsqlDataSource _dataSource;
+    private readonly ILogger<ProjectRepository> _logger;
 
-    public ProjectRepository(NpgsqlDataSource dataSource)
+    public ProjectRepository(NpgsqlDataSource dataSource, ILogger<ProjectRepository> logger)
     {
         _dataSource = dataSource;
+        _logger = logger;
     }
 
     // The SELECT every project page uses: a project, its course, its first image and how many images it has.
@@ -18,28 +20,33 @@ public class ProjectRepository
     private const string BaseSelect =
         "SELECT p.project_id, p.course_id, p.title, p.summary, p.tools, p.completed_on, p.video_url, " +
         "       c.code, c.title, " +
-        "       (SELECT i.image_url FROM portfolio.project_image i WHERE i.project_id = p.project_id " +
-        "        ORDER BY i.sort_order, i.image_id LIMIT 1), " +
-        "       (SELECT COUNT(*) FROM portfolio.project_image i WHERE i.project_id = p.project_id) " +
+        "       image_info.cover_url, image_info.image_count " +
         "FROM portfolio.project p " +
-        "JOIN portfolio.course c ON c.course_id = p.course_id ";
+        "JOIN portfolio.course c ON c.course_id = p.course_id " +
+        "LEFT JOIN LATERAL ( " +
+        "    SELECT " +
+        "        (SELECT i.image_url FROM portfolio.project_image i " +
+        "         WHERE i.project_id = p.project_id ORDER BY i.sort_order, i.image_id LIMIT 1) AS cover_url, " +
+        "        COUNT(*) AS image_count " +
+        "    FROM portfolio.project_image i WHERE i.project_id = p.project_id " +
+        ") image_info ON TRUE ";
 
     // Copies the current row into a Project.
     private static Project ReadProject(NpgsqlDataReader reader)
     {
         return new Project
         {
-            ProjectId   = reader.GetInt64(0),
-            CourseId    = reader.GetInt64(1),
-            Title       = reader.GetString(2),
-            Summary     = reader.IsDBNull(3) ? null : reader.GetString(3),
-            Tools       = reader.IsDBNull(4) ? null : reader.GetString(4),
+            ProjectId = reader.GetInt64(0),
+            CourseId = reader.GetInt64(1),
+            Title = reader.GetString(2),
+            Summary = reader.IsDBNull(3) ? null : reader.GetString(3),
+            Tools = reader.IsDBNull(4) ? null : reader.GetString(4),
             CompletedOn = reader.IsDBNull(5) ? null : reader.GetFieldValue<DateOnly>(5),
-            VideoUrl    = reader.IsDBNull(6) ? null : reader.GetString(6),
-            CourseCode  = reader.GetString(7),
+            VideoUrl = reader.IsDBNull(6) ? null : reader.GetString(6),
+            CourseCode = reader.GetString(7),
             CourseTitle = reader.GetString(8),
-            CoverUrl    = reader.IsDBNull(9) ? null : reader.GetString(9),
-            ImageCount  = reader.GetInt64(10)
+            CoverUrl = reader.IsDBNull(9) ? null : reader.GetString(9),
+            ImageCount = reader.GetInt64(10)
         };
     }
 
@@ -67,15 +74,61 @@ public class ProjectRepository
     {
         const string sql = BaseSelect + "WHERE p.course_id = @course_id ORDER BY p.completed_on DESC NULLS LAST, p.project_id DESC;";
 
-        var projects = new List<Project>();
-        await using var command = _dataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("course_id", courseId);
-        await using var reader = await command.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        // Retry once if a pooled connection is interrupted while PostgreSQL is returning rows.
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            projects.Add(ReadProject(reader));
+            NpgsqlConnection? connection = null;
+            try
+            {
+                connection = await _dataSource.OpenConnectionAsync();
+                await using var command = new NpgsqlCommand(sql, connection);
+                command.Parameters.AddWithValue("course_id", courseId);
+
+                var projects = new List<Project>();
+                await using var reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    projects.Add(ReadProject(reader));
+                }
+                return projects;
+            }
+            catch (Exception ex) when (attempt < 3 && IsTransientReadFailure(ex))
+            {
+                _logger.LogWarning(ex,
+                    "Transient PostgreSQL read failure while loading projects for course {CourseId}. Clearing the pooled connection and retrying once.",
+                    courseId);
+
+                if (connection is not null)
+                {
+                    NpgsqlConnection.ClearPool(connection);
+                }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+            }
+            finally
+            {
+                if (connection is not null)
+                {
+                    await connection.DisposeAsync();
+                }
+            }
         }
-        return projects;
+
+        throw new InvalidOperationException(
+            $"Unable to load projects for course {courseId} after retrying transient database read failures.");
+    }
+
+    private static bool IsTransientReadFailure(Exception exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is TimeoutException || current is NpgsqlException { IsTransient: true })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // READ: one project, or null when there is no such id.
@@ -83,10 +136,53 @@ public class ProjectRepository
     {
         const string sql = BaseSelect + "WHERE p.project_id = @id;";
 
-        await using var command = _dataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("id", id);
-        await using var reader = await command.ExecuteReaderAsync();
-        return await reader.ReadAsync() ? ReadProject(reader) : null;
+        // Supabase's Transaction Pooler can occasionally hand out a pooled
+        // connection whose stream has already timed out. Retry transient reads
+        // with a fresh connection instead of failing the project details page.
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            NpgsqlConnection? connection = null;
+            try
+            {
+                connection = await _dataSource.OpenConnectionAsync();
+                await using var command = new NpgsqlCommand(sql, connection);
+                command.Parameters.AddWithValue("id", id);
+
+                await using var reader = await command.ExecuteReaderAsync();
+                return await reader.ReadAsync() ? ReadProject(reader) : null;
+            }
+            catch (Exception ex) when (IsTransientReadFailure(ex))
+            {
+                if (connection is not null)
+                {
+                    NpgsqlConnection.ClearPool(connection);
+                }
+
+                if (attempt == 3)
+                {
+                    _logger.LogError(ex,
+                        "Unable to load project {ProjectId} after {AttemptCount} transient database read attempts.",
+                        id, attempt);
+                    throw new InvalidOperationException(
+                        $"Unable to load project {id} because the database connection repeatedly timed out.", ex);
+                }
+
+                _logger.LogWarning(ex,
+                    "Transient PostgreSQL read failure while loading project {ProjectId}. Clearing the pooled connection and retrying (attempt {Attempt}/{MaxAttempts}).",
+                    id, attempt, 3);
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+            }
+            finally
+            {
+                if (connection is not null)
+                {
+                    await connection.DisposeAsync();
+                }
+            }
+        }
+
+        throw new InvalidOperationException($"Unable to load project {id}.");
     }
 
     // Inserts the images on the connection and transaction it is given, so they join that transaction.
@@ -103,6 +199,14 @@ public class ProjectRepository
             insert.Parameters.AddWithValue("sort_order", (short)i);
             await insert.ExecuteNonQueryAsync();
         }
+    }
+
+    // If the connection already died, the rollback itself fails. Swallow that so the ORIGINAL error
+    // (for example the timeout) reaches the caller instead of an ObjectDisposedException.
+    private static async Task TryRollbackAsync(NpgsqlTransaction transaction)
+    {
+        try { await transaction.RollbackAsync(); }
+        catch { /* the server discards an uncommitted transaction when the connection is lost */ }
     }
 
     // CREATE: the project and ALL its images, in ONE transaction.
@@ -135,8 +239,8 @@ public class ProjectRepository
         }
         catch
         {
-            await transaction.RollbackAsync();   // undo the project too
-            throw;                               // the controller shows the message
+            await TryRollbackAsync(transaction);   // undo the project too
+            throw;                                 // the controller shows the original message
         }
     }
 
@@ -177,7 +281,7 @@ public class ProjectRepository
         }
         catch
         {
-            await transaction.RollbackAsync();
+            await TryRollbackAsync(transaction);
             throw;
         }
     }

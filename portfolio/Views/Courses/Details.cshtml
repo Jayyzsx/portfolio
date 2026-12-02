@@ -5,7 +5,7 @@
 
 <section class="pf-banner mb-4">
     <span class="pf-code pf-code-light">@Model.Course.Code</span>
-    <h1 class="mt-2 mb-1">@Model.Course.Title</h1>
+    <h1 class="mt-2 mb-1" pf-rpg-heading>@Model.Course.Title</h1>
     <p class="mb-2">@Model.Course.Description</p>
     <span class="pf-chip pf-chip-light">@Model.Course.SchoolYear · @(Model.Course.Semester == 3 ? "Summer" : "Semester " + Model.Course.Semester)</span>
 </section>

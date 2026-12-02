@@ -43,7 +43,7 @@ public static class DbErrors
                 "ck_course_semester"    => ("Semester",   "The semester must be 1, 2 or 3."),
                 "ck_project_title_len"  => ("Title",      "The title must have at least 3 characters."),
                 "ck_project_video_url"  => ("VideoUrl",   "The video link must be a YouTube link."),
-                "ck_image_url"          => (imageField,   "An image URL is not a valid public image link."),
+                "ck_image_url"          => (imageField,   "An image URL is not a valid public or stored project image link."),
                 "ck_image_sort_order"   => ("",           "The image order cannot be negative."),
                 _                       => ("",           "A rule of the database was broken. Nothing was saved.")
             },

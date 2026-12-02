@@ -6,9 +6,9 @@ namespace portfolio.Helpers;
 // Used by the single-image model, by the project form (line by line) and by the browser script.
 public static class ImageUrlRules
 {
-    // http(s)://, no spaces, ends in an image extension (an optional ?query is allowed).
+    // Accepts app-managed local upload paths or public http(s) image URLs.
     // Written without (?i:) so the SAME pattern also works in the browser (JavaScript has no inline flags).
-    public const string Pattern = @"^https?://\S+\.(jpe?g|JPE?G|png|PNG|gif|GIF|webp|WEBP|svg|SVG)(\?\S*)?$";
+    public const string Pattern = @"^(/uploads/projects/[a-f0-9]{32}\.(jpe?g|png|gif|webp)|https?://\S+\.(jpe?g|JPE?G|png|PNG|gif|GIF|webp|WEBP|svg|SVG)(\?\S*)?)$";
 
     private static readonly Regex Rule = new(Pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -31,7 +31,7 @@ public static class ImageUrlRules
             if (lines[i].Length > 300)
                 problems.Add($"Line {i + 1}: the URL is longer than 300 characters.");
             else if (!Rule.IsMatch(lines[i]))
-                problems.Add($"Line {i + 1}: \"{Shorten(lines[i])}\" is not a public image URL (it must start with http(s):// and end in .jpg, .png, .gif, .webp or .svg).");
+                problems.Add($"Line {i + 1}: \"{Shorten(lines[i])}\" is not a supported stored image path or public image URL.");
         }
         return problems;
     }

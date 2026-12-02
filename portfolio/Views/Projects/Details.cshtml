@@ -11,7 +11,7 @@
     <a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Project.CourseId">@Model.Project.CourseCode</a>
 </nav>
 
-<h1 class="mb-1">@Model.Project.Title</h1>
+<h1 class="mb-1" pf-rpg-heading>@Model.Project.Title</h1>
 <p class="text-muted">@Model.Project.CourseTitle · @(Model.Project.CompletedOn?.ToString("MMMM d, yyyy") ?? "date not set")</p>
 
 @if (!string.IsNullOrWhiteSpace(Model.Project.Tools))
@@ -39,7 +39,7 @@ else
         @foreach (var image in Model.Images)
         {
             <div class="col-md-6">
-                <a href="@image.ImageUrl" target="_blank" rel="noopener">
+                <a href="@image.ImageUrl" target="_blank" rel="noopener" class="pf-lightbox-trigger">
                     <img src="@image.ImageUrl" alt="@Model.Project.Title, image @(image.SortOrder + 1)" class="pf-shot" loading="lazy" />
                 </a>
             </div>

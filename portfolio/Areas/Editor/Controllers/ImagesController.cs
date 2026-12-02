@@ -3,6 +3,7 @@ using Npgsql;
 using portfolio.Data;
 using portfolio.Helpers;
 using portfolio.Models;
+using portfolio.Services;
 
 namespace portfolio.Areas.Editor.Controllers;
 
@@ -12,11 +13,13 @@ public class ImagesController : EditorController
 {
     private readonly ProjectRepository _projects;
     private readonly ProjectImageRepository _images;
+    private readonly SupabaseStorageService _storage;
 
-    public ImagesController(ProjectRepository projects, ProjectImageRepository images)
+    public ImagesController(ProjectRepository projects, ProjectImageRepository images, SupabaseStorageService storage)
     {
         _projects = projects;
         _images = images;
+        _storage = storage;
     }
 
     // GET /Editor/Images?projectId=5 : the images of one project.
@@ -148,8 +151,10 @@ public class ImagesController : EditorController
             return NotFound();
         }
 
+        // Remove the object first so a Storage failure does not orphan the database row.
+        await _storage.DeleteAsync(image.ImageUrl, HttpContext.RequestAborted);
         await _images.DeleteAsync(id);
-        TempData["Message"] = "The image was deleted.";
+        TempData["Message"] = "The image and its stored file were deleted.";
         return RedirectToAction(nameof(Index), new { projectId = image.ProjectId });
     }
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Open book logo</title>
+  <rect width="96" height="96" rx="22" fill="#f59e0b"/>
+  <path d="M15 25c13-5 24-3 33 5v43c-9-8-20-10-33-5V25Z" fill="#fff" stroke="#0f1b2d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M81 25c-13-5-24-3-33 5v43c9-8 20-10 33-5V25Z" fill="#fff" stroke="#0f1b2d" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M48 30v43" stroke="#0f1b2d" stroke-width="3" stroke-linecap="round"/>
+  <path d="M23 37c7-2 13-1 19 2M23 47c7-2 13-1 19 2M73 37c-7-2-13-1-19 2M73 47c-7-2-13-1-19 2" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+</svg>
