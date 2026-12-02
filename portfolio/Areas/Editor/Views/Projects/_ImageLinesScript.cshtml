@@ -11,7 +11,7 @@
             const found = [];
             box.value.split("\n").map(l => l.trim()).filter(l => l.length > 0).forEach((line, i) => {
                 if (line.length > 300) found.push("Line " + (i + 1) + ": the URL is longer than 300 characters.");
-                else if (!rule.test(line)) found.push("Line " + (i + 1) + ": not a public image URL (http(s)://… ending in .jpg, .png, .gif, .webp or .svg).");
+                else if (!rule.test(line)) found.push("Line " + (i + 1) + ": not a supported local image path or public image URL.");
             });
             return found;
         }
