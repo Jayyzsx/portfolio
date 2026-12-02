@@ -11,6 +11,11 @@
     <a asp-action="Create" class="btn btn-primary">＋ Add a project</a>
 </div>
 
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success" role="status">@message</div>
+}
+
 <div class="table-responsive">
     <table class="table table-hover align-middle pf-table">
         <thead>
