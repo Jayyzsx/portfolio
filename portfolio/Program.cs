@@ -12,7 +12,7 @@ var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConn
 if (string.IsNullOrWhiteSpace(rawConnectionString))
 {
     throw new InvalidOperationException(
-        "Database connection is not configured. See SETUP.md and set ConnectionStrings:DefaultConnection using dotnet user-secrets.");
+        "Database connection is not configured. Do not create a separate secrets.json in the project folder. From the repository root, run: powershell -ExecutionPolicy Bypass -File .\\scripts\\configure-database-secret.ps1. This writes ConnectionStrings:DefaultConnection to the User Secrets belonging to portfolio/portfolio.csproj.");
 }
 
 var connectionSettings = new NpgsqlConnectionStringBuilder(rawConnectionString);
