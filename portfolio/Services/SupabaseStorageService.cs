@@ -48,7 +48,7 @@ public sealed class SupabaseStorageService
         if (file == null || file.Length == 0) throw new ArgumentException("The image file is empty.", nameof(file));
         var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
         var folder = projectId.HasValue && projectId.Value > 0 ? projectId.Value.ToString() : "new";
-        var objectPath = $"projects/{folder}/{Guid.NewGuid():N}{extension}";
+        var objectPath = $"images/{folder}/{Guid.NewGuid():N}{extension}";
         var url = $"{_url}/storage/v1/object/{BucketSegment}/{EncodePath(objectPath)}";
 
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
