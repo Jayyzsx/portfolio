@@ -78,6 +78,9 @@ Expected keys:
 - `ConnectionStrings:DefaultConnection`
 - `Editor:Username`
 - `Editor:Password`
+- `Supabase:Url`
+- `Supabase:SecretKey`
+- `Supabase:Bucket`
 
 ## 6. Prepare the Supabase database
 
@@ -112,7 +115,7 @@ A successful response reports `status: healthy` and `database: reachable`. A 503
 
 - `appsettings.json` and `appsettings.Development.json` contain only non-secret defaults.
 - User Secrets are local to your development machine and are not committed to Git.
-- For production hosting, set the environment variable `ConnectionStrings__DefaultConnection` to the same connection string using the host's secure secret manager. Also set `Editor__Username` and `Editor__Password`.
+- For production hosting, set the environment variable `ConnectionStrings__DefaultConnection` to the same connection string using the host's secure secret manager. Also set `Editor__Username`, `Editor__Password`, `Supabase__Url`, `Supabase__SecretKey`, and `Supabase__Bucket`.
 - Do not add the Supabase secret/service-role key, anon key, JWT secret, or database password to the browser or source control. The Storage secret is used server-side only.
 - The app uses a small Npgsql connection pool (maximum 10 connections), disables multiplexing and automatic prepared statements, and retries transient course-detail reads up to three times with short backoff. These settings are intended for Supabase Transaction Pooler mode.
 - If `/health/db` succeeds but a course page still times out, the pooler connection is working; inspect the SQL query, table/schema state, and Supabase database load. If health check also fails, focus on connection credentials, network access, or pooler availability.
