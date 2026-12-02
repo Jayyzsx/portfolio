@@ -135,6 +135,8 @@ public class ProjectsController : EditorController
     public async Task<IActionResult> Create(ProjectForm form)
     {
         var imageUrls = CheckImageLines(form);
+        if (form.ImageFiles?.Sum(x => x.Length) > 25 * 1024 * 1024)
+            ModelState.AddModelError(nameof(ProjectForm.ImageFiles), "The combined upload must be 25 MB or smaller.");
         if (!ModelState.IsValid)
         {
             await FillCoursesAsync();
@@ -208,12 +210,15 @@ public class ProjectsController : EditorController
         }
 
         var imageUrls = CheckImageLines(form);
+        if (form.ImageFiles?.Sum(x => x.Length) > 25 * 1024 * 1024)
+            ModelState.AddModelError(nameof(ProjectForm.ImageFiles), "The combined upload must be 25 MB or smaller.");
         if (!ModelState.IsValid)
         {
             await FillCoursesAsync();
             return View(form);
         }
 
+        var previousImages = await _images.GetByProjectAsync(form.ProjectId);
         var uploadedUrls = await SaveUploadedImagesAsync(form);
         if (!ModelState.IsValid)
         {
@@ -240,6 +245,8 @@ public class ProjectsController : EditorController
             throw;
         }
 
+        var retainedUrls = new HashSet<string>(imageUrls, StringComparer.Ordinal);
+        await RemoveLocalFilesAsync(previousImages.Select(x => x.ImageUrl).Where(url => !retainedUrls.Contains(url)));
         TempData["Message"] = $"Project \"{form.Title}\" was saved.";
         return RedirectToAction(nameof(Index));
     }
