@@ -297,3 +297,54 @@ hr { border-color:#52608b; opacity:1; }
 @media (max-width: 575.98px) {
     .pf-project-thumb { width: 2.5rem; height: 2.5rem; flex-basis: 2.5rem; }
 }
+
+/* Accessible project image viewer */
+.pf-lightbox {
+    position: fixed;
+    inset: 0;
+    width: min(94vw, 1100px);
+    max-width: none;
+    max-height: 92vh;
+    padding: 3.5rem 4.5rem 2.5rem;
+    color: #f5f3ff;
+    background: #080b18;
+    border: 3px solid #7180ad;
+    box-shadow: 8px 8px 0 #030611;
+}
+.pf-lightbox::backdrop { background: rgba(2, 4, 12, .88); }
+.pf-lightbox-image {
+    display: block;
+    max-width: 100%;
+    max-height: calc(92vh - 8rem);
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    object-fit: contain;
+    image-rendering: auto;
+}
+.pf-lightbox-caption { margin: .85rem 0 0; text-align: center; color: #c8d3f3; }
+.pf-lightbox-close,.pf-lightbox-prev,.pf-lightbox-next {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: #fff;
+    background: #202d50;
+    border: 2px solid #a9b9e9;
+    border-radius: 0;
+    font: 800 1.8rem/1 "Courier New",monospace;
+    cursor: pointer;
+}
+.pf-lightbox-close { top: .5rem; right: .5rem; }
+.pf-lightbox-prev { top: 50%; left: .5rem; transform: translateY(-50%); }
+.pf-lightbox-next { top: 50%; right: .5rem; transform: translateY(-50%); }
+.pf-lightbox button:hover { color: #ffd34d; border-color: #ffd34d; }
+.pf-lightbox button:focus-visible { outline: 3px dashed #ffd34d; outline-offset: 3px; }
+@media (max-width: 575.98px) {
+    .pf-lightbox { width: 96vw; padding: 3.5rem 2.8rem 2rem; }
+    .pf-lightbox-prev { left: .15rem; }
+    .pf-lightbox-next { right: .15rem; }
+    .pf-lightbox-close { right: .15rem; }
+}
