@@ -40,12 +40,23 @@ connectionSettings.MinPoolSize = 0;
 connectionSettings.MaxPoolSize = 10;
 connectionSettings.ConnectionIdleLifetime = 30;
 connectionSettings.Timeout = 15;
-connectionSettings.CommandTimeout = 30;
+connectionSettings.CommandTimeout = 15;
 connectionSettings.KeepAlive = 30;
 
 // Supabase Transaction Pooler uses PgBouncer transaction mode. Do not use
 // server-side prepared statements because backend sessions can change per transaction.
 connectionSettings.MaxAutoPrepare = 0;
+
+// Npgsql normally sends a reset command (DISCARD ALL) when it reuses a pooled connection.
+// Through the Supabase transaction pooler that prepended reset can hang, which shows up as
+// "Timeout during reading attempt" on the first query after a connection is reused.
+connectionSettings.NoResetOnClose = true;
+
+// Npgsql runs a type-loading query when it opens a new physical connection. Behind the Supabase
+// pooler that query can hang or report a bogus transaction state ("In multiplexing mode,
+// transactions must be started with BeginTransaction"). This app only uses built-in types
+// (bigint, text, smallint, date), so skipping that query is safe.
+connectionSettings.ServerCompatibilityMode = ServerCompatibilityMode.NoTypeLoading;
 
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionSettings.ConnectionString);
 builder.Services.AddSingleton(dataSourceBuilder.Build());
