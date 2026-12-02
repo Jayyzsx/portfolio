@@ -18,9 +18,17 @@ Do not use the direct database host or port 5432 for this project.
 
 ## 2. Set the database connection as a User Secret
 
-Open a terminal in the directory containing `portfolio.csproj` (the `portfolio` folder).
+Open Developer PowerShell at the repository root (the folder containing the `portfolio` project folder). The project already has the User Secrets ID `portfolio-vj-cacho-2026`.
 
-Run this command, replacing each placeholder with the values from Supabase:
+**Recommended: run the setup helper.** It prompts for the Transaction Pooler host, exact pooler username, and database password. The password prompt is masked:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\\scripts\\configure-database-secret.ps1
+```
+
+This writes the connection string to the correct User Secrets store for `portfolio/portfolio.csproj`. It does not modify `appsettings.json` or commit credentials.
+
+Alternatively, if you are already in the folder containing `portfolio.csproj`, run the following command with your real values:
 
 ```powershell
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=YOUR_POOLER_HOST;Port=6543;Database=postgres;Username=YOUR_POOLER_USERNAME;Password=YOUR_DATABASE_PASSWORD;SSL Mode=Require"
