@@ -136,10 +136,53 @@ public class ProjectRepository
     {
         const string sql = BaseSelect + "WHERE p.project_id = @id;";
 
-        await using var command = _dataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("id", id);
-        await using var reader = await command.ExecuteReaderAsync();
-        return await reader.ReadAsync() ? ReadProject(reader) : null;
+        // Supabase's Transaction Pooler can occasionally hand out a pooled
+        // connection whose stream has already timed out. Retry transient reads
+        // with a fresh connection instead of failing the project details page.
+        for (var attempt = 1; attempt <= 3; attempt++)
+        {
+            NpgsqlConnection? connection = null;
+            try
+            {
+                connection = await _dataSource.OpenConnectionAsync();
+                await using var command = new NpgsqlCommand(sql, connection);
+                command.Parameters.AddWithValue("id", id);
+
+                await using var reader = await command.ExecuteReaderAsync();
+                return await reader.ReadAsync() ? ReadProject(reader) : null;
+            }
+            catch (Exception ex) when (IsTransientReadFailure(ex))
+            {
+                if (connection is not null)
+                {
+                    NpgsqlConnection.ClearPool(connection);
+                }
+
+                if (attempt == 3)
+                {
+                    _logger.LogError(ex,
+                        "Unable to load project {ProjectId} after {AttemptCount} transient database read attempts.",
+                        id, attempt);
+                    throw new InvalidOperationException(
+                        $"Unable to load project {id} because the database connection repeatedly timed out.", ex);
+                }
+
+                _logger.LogWarning(ex,
+                    "Transient PostgreSQL read failure while loading project {ProjectId}. Clearing the pooled connection and retrying (attempt {Attempt}/{MaxAttempts}).",
+                    id, attempt, 3);
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+            }
+            finally
+            {
+                if (connection is not null)
+                {
+                    await connection.DisposeAsync();
+                }
+            }
+        }
+
+        throw new InvalidOperationException($"Unable to load project {id}.");
     }
 
     // Inserts the images on the connection and transaction it is given, so they join that transaction.
