@@ -135,7 +135,7 @@ public class ProjectsController : EditorController
     public async Task<IActionResult> Create(ProjectForm form)
     {
         var imageUrls = CheckImageLines(form);
-        if (form.ImageFiles?.Sum(x => x.Length) > 25 * 1024 * 1024)
+        if (form.ImageFiles != null && form.ImageFiles.Sum(x => x.Length) > 25L * 1024 * 1024)
             ModelState.AddModelError(nameof(ProjectForm.ImageFiles), "The combined upload must be 25 MB or smaller.");
         if (!ModelState.IsValid)
         {
