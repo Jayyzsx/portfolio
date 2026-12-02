@@ -151,8 +151,9 @@ public class ImagesController : EditorController
             return NotFound();
         }
 
-        await _images.DeleteAsync(id);
+        // Remove the object first so a Storage failure does not orphan the database row.
         await _storage.DeleteAsync(image.ImageUrl, HttpContext.RequestAborted);
+        await _images.DeleteAsync(id);
         TempData["Message"] = "The image and its stored file were deleted.";
         return RedirectToAction(nameof(Index), new { projectId = image.ProjectId });
     }
