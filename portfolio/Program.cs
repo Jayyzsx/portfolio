@@ -33,10 +33,18 @@ if (connectionSettings.Port != 6543)
 }
 
 connectionSettings.SslMode = SslMode.Require;
+connectionSettings.Pooling = true;
+connectionSettings.Multiplexing = false;
+connectionSettings.MinPoolSize = 0;
+connectionSettings.MaxPoolSize = 10;
+connectionSettings.ConnectionIdleLifetime = 30;
 connectionSettings.Timeout = 15;
 connectionSettings.CommandTimeout = 30;
+connectionSettings.KeepAlive = 30;
+
+// Supabase Transaction Pooler uses PgBouncer transaction mode. Do not use
+// server-side prepared statements because backend sessions can change per transaction.
 connectionSettings.MaxAutoPrepare = 0;
-connectionSettings.TcpKeepAlive = true;
 
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionSettings.ConnectionString);
 builder.Services.AddSingleton(dataSourceBuilder.Build());
@@ -84,5 +92,37 @@ app.MapControllerRoute(
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// Safe diagnostic endpoint: confirms the app can reach PostgreSQL without exposing
+// the connection string, username, password, or database contents.
+app.MapGet("/health/db", async (NpgsqlDataSource dataSource, ILogger<Program> logger,
+    CancellationToken cancellationToken) =>
+{
+    var started = System.Diagnostics.Stopwatch.StartNew();
+    try
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("SELECT 1;", connection);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        started.Stop();
+
+        return Results.Ok(new
+        {
+            status = result is int value && value == 1 ? "healthy" : "unexpected",
+            database = "reachable",
+            elapsedMilliseconds = started.ElapsedMilliseconds
+        });
+    }
+    catch (Exception ex) when (ex is NpgsqlException or TimeoutException or OperationCanceledException)
+    {
+        logger.LogError(ex, "Database health check failed.");
+        return Results.Json(new
+        {
+            status = "unhealthy",
+            database = "unreachable",
+            message = "The application could not complete a database health check. Review the server logs."
+        }, statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+});
 
 app.Run();
