@@ -31,6 +31,18 @@ public sealed class SupabaseStorageService
     private string EncodePath(string path) =>
         string.Join("/", path.Split('/').Select(Uri.EscapeDataString));
 
+    // New Supabase secret keys (sb_secret_...) are opaque API keys, not JWTs.
+    // Send them only through apikey. Legacy service_role keys are JWTs and
+    // continue to work in both headers.
+    private void AddAuthenticationHeaders(HttpRequestMessage request)
+    {
+        request.Headers.Add("apikey", _key);
+        if (!_key.StartsWith("sb_secret_", StringComparison.Ordinal))
+        {
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _key);
+        }
+    }
+
     public async Task<string> UploadAsync(long? projectId, IFormFile file, CancellationToken cancellationToken = default)
     {
         if (file == null || file.Length == 0) throw new ArgumentException("The image file is empty.", nameof(file));
@@ -40,8 +52,7 @@ public sealed class SupabaseStorageService
         var url = $"{_url}/storage/v1/object/{BucketSegment}/{EncodePath(objectPath)}";
 
         using var request = new HttpRequestMessage(HttpMethod.Post, url);
-        request.Headers.Add("apikey", _key);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _key);
+        AddAuthenticationHeaders(request);
         request.Headers.Add("x-upsert", "false");
         var content = new StreamContent(file.OpenReadStream());
         content.Headers.ContentType = new MediaTypeHeaderValue(
@@ -80,8 +91,7 @@ public sealed class SupabaseStorageService
         var deleteUrl = $"{_url}/storage/v1/object/{BucketSegment}/{EncodePath(
             string.Join("/", objectPath.Split('/').Select(Uri.UnescapeDataString)))}";
         using var request = new HttpRequestMessage(HttpMethod.Delete, deleteUrl);
-        request.Headers.Add("apikey", _key);
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _key);
+        AddAuthenticationHeaders(request);
 
         using var response = await _http.SendAsync(request, cancellationToken);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return;
