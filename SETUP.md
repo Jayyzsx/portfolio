@@ -45,7 +45,21 @@ dotnet user-secrets set "Editor:Password" "YOUR_STRONG_EDITOR_PASSWORD"
 
 These are the credentials for the portfolio's editor login page. They are separate from your Supabase database username and password.
 
-## 4. Confirm the User Secrets are configured
+## 4. Configure Supabase Storage for project images
+
+In the Supabase Dashboard, open **Storage** and create a bucket named `portfolio` (or choose your existing bucket). Set the bucket to **Public** because portfolio pages display images using public object URLs. Restrict allowed MIME types to `image/jpeg`, `image/png`, `image/gif`, and `image/webp`, and set the bucket file-size limit to at least 8 MB.
+
+Copy your project URL and a server-side Supabase secret/service-role key from **Project Settings → API**. Add them locally as User Secrets (replace the placeholders):
+
+```powershell
+dotnet user-secrets set "Supabase:Url" "https://YOUR_PROJECT_REF.supabase.co"
+dotnet user-secrets set "Supabase:SecretKey" "YOUR_SERVER_SIDE_SECRET_KEY"
+dotnet user-secrets set "Supabase:Bucket" "portfolio"
+```
+
+Use only the server-side secret/service-role key here. Never put it in JavaScript, Razor output, appsettings.json, or GitHub. The app sends it only from the server to Supabase Storage. Existing externally hosted image URLs remain supported.
+
+## 5. Confirm the User Secrets are configured
 
 ```powershell
 dotnet user-secrets list
@@ -65,7 +79,7 @@ Expected keys:
 - `Editor:Username`
 - `Editor:Password`
 
-## 5. Prepare the Supabase database
+## 6. Prepare the Supabase database
 
 In the Supabase Dashboard, open **SQL Editor** and run these files in order:
 
@@ -75,7 +89,7 @@ In the Supabase Dashboard, open **SQL Editor** and run these files in order:
 
 Do not run the seed script repeatedly unless you have checked its insert behavior; it may create duplicate sample records or hit unique constraints.
 
-## 6. Build and run
+## 7. Build and run
 
 From the `portfolio` directory:
 
@@ -88,18 +102,18 @@ dotnet run
 
 Open the HTTPS URL printed by `dotnet run` (the configured HTTPS profile normally uses `https://localhost:7022`).
 
-## 7. Verify the database connection
+## 8. Verify the database connection
 
 After starting the app, open `https://localhost:7022/health/db` (use the HTTPS URL printed by `dotnet run` if the port differs).
 
 A successful response reports `status: healthy` and `database: reachable`. A 503 response means the app still cannot reach PostgreSQL; check the exact Transaction Pooler host, port 6543, username, password, and Supabase network restrictions. The endpoint never returns credentials.
 
-## 8. Important configuration notes
+## 9. Important configuration notes
 
 - `appsettings.json` and `appsettings.Development.json` contain only non-secret defaults.
 - User Secrets are local to your development machine and are not committed to Git.
 - For production hosting, set the environment variable `ConnectionStrings__DefaultConnection` to the same connection string using the host's secure secret manager. Also set `Editor__Username` and `Editor__Password`.
-- Do not add the Supabase service-role key, anon key, JWT secret, or database password to the browser or source control. The current Npgsql database connection needs the PostgreSQL pooler connection string only.
+- Do not add the Supabase secret/service-role key, anon key, JWT secret, or database password to the browser or source control. The Storage secret is used server-side only.
 - The app uses a small Npgsql connection pool (maximum 10 connections), disables multiplexing and automatic prepared statements, and retries transient course-detail reads up to three times with short backoff. These settings are intended for Supabase Transaction Pooler mode.
 - If `/health/db` succeeds but a course page still times out, the pooler connection is working; inspect the SQL query, table/schema state, and Supabase database load. If health check also fails, focus on connection credentials, network access, or pooler availability.
 - Increasing timeouts alone does not prove the database query or network path is healthy.
