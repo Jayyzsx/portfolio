@@ -12,7 +12,7 @@ var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConn
 if (string.IsNullOrWhiteSpace(rawConnectionString))
 {
     throw new InvalidOperationException(
-        "Database connection is not configured. Do not create a separate secrets.json in the project folder. From the repository root, run: powershell -ExecutionPolicy Bypass -File .\\scripts\\configure-database-secret.ps1. This writes ConnectionStrings:DefaultConnection to the User Secrets belonging to portfolio/portfolio.csproj.");
+        "Database connection is not configured. From the repository root (the folder containing portfolio.sln), run: dotnet user-secrets set \"ConnectionStrings:DefaultConnection\" \"Host=YOUR_POOLER_HOST;Port=6543;Database=postgres;Username=YOUR_POOLER_USERNAME;Password=YOUR_DATABASE_PASSWORD;SSL Mode=Require\" --project .\\portfolio\\portfolio.csproj. Replace the placeholders with the Supabase Transaction Pooler values from Dashboard > Connect. Do not put database credentials in appsettings.json or commit them to Git.");
 }
 
 var connectionSettings = new NpgsqlConnectionStringBuilder(rawConnectionString);
