@@ -37,10 +37,16 @@
         <span asp-validation-for="VideoUrl"></span>
     </div>
     <div class="col-12">
-        <label asp-for="ImageUrlsText" class="form-label">Image URLs, one per line</label>
+        <label asp-for="ImageFiles" class="form-label">Upload project images</label>
+        <input asp-for="ImageFiles" type="file" class="form-control" accept=".jpg,.jpeg,.png,.gif,.webp,image/jpeg,image/png,image/gif,image/webp" multiple />
+        <span asp-validation-for="ImageFiles"></span>
+        <div class="form-text">Choose up to 10 images, maximum 8 MB each. Files are saved in the server's project storage and linked to this project.</div>
+    </div>
+    <div class="col-12">
+        <label asp-for="ImageUrlsText" class="form-label">Existing or externally hosted image URLs, one per line</label>
         <textarea asp-for="ImageUrlsText" class="form-control pf-mono" rows="5"
                   placeholder="https://xxxx.supabase.co/storage/v1/object/public/portfolio/shot1.png"></textarea>
-        <div class="form-text">Public links only (a public Supabase Storage bucket or your repository). Each must end in .jpg, .png, .gif, .webp or .svg.</div>
+        <div class="form-text">Optional. Keep existing image links here, or use the upload field above to store files locally. Supported URL formats must end in .jpg, .png, .gif, .webp or .svg.</div>
         <div id="imageLinesError" class="field-validation-error" style="display:none"></div>
         @* Show EVERY message for the box (one per bad line), not only the first. *@
         @foreach (var error in ViewData.ModelState["ImageUrlsText"]?.Errors ?? new Microsoft.AspNetCore.Mvc.ModelBinding.ModelErrorCollection())
