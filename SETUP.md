@@ -65,7 +65,17 @@ Expected keys:
 - `Editor:Username`
 - `Editor:Password`
 
-## 5. Build and run
+## 5. Prepare the Supabase database
+
+In the Supabase Dashboard, open **SQL Editor** and run these files in order:
+
+1. `portfolio/sql/schema.sql` — creates the schema, tables, keys, and indexes.
+2. `portfolio/sql/seed.sql` — inserts the sample courses and projects (only if you want the sample data).
+3. `portfolio/sql/migrations/003_fix_project_url_constraints.sql` — run this on an existing database to make the URL checks match the app. It is safe to re-run.
+
+Do not run the seed script repeatedly unless you have checked its insert behavior; it may create duplicate sample records or hit unique constraints.
+
+## 6. Build and run
 
 From the `portfolio` directory:
 
@@ -78,10 +88,18 @@ dotnet run
 
 Open the HTTPS URL printed by `dotnet run` (the configured HTTPS profile normally uses `https://localhost:7022`).
 
-## 6. Important configuration notes
+## 7. Verify the database connection
+
+After starting the app, open `https://localhost:7022/health/db` (use the HTTPS URL printed by `dotnet run` if the port differs).
+
+A successful response reports `status: healthy` and `database: reachable`. A 503 response means the app still cannot reach PostgreSQL; check the exact Transaction Pooler host, port 6543, username, password, and Supabase network restrictions. The endpoint never returns credentials.
+
+## 8. Important configuration notes
 
 - `appsettings.json` and `appsettings.Development.json` contain only non-secret defaults.
 - User Secrets are local to your development machine and are not committed to Git.
 - For production hosting, set the environment variable `ConnectionStrings__DefaultConnection` to the same connection string using the host's secure secret manager. Also set `Editor__Username` and `Editor__Password`.
 - Do not add the Supabase service-role key, anon key, JWT secret, or database password to the browser or source control. The current Npgsql database connection needs the PostgreSQL pooler connection string only.
-- If a database read still times out after configuration is verified, capture the full new exception and application log. Increasing timeouts alone does not prove the database query or network path is healthy.
+- The app uses a small Npgsql connection pool (maximum 10 connections), disables multiplexing and automatic prepared statements, and retries transient course-detail reads up to three times with short backoff. These settings are intended for Supabase Transaction Pooler mode.
+- If `/health/db` succeeds but a course page still times out, the pooler connection is working; inspect the SQL query, table/schema state, and Supabase database load. If health check also fails, focus on connection credentials, network access, or pooler availability.
+- Increasing timeouts alone does not prove the database query or network path is healthy.
