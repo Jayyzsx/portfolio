@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Npgsql;
 using portfolio.Data;
+using portfolio.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +54,7 @@ builder.Services.AddSingleton(dataSourceBuilder.Build());
 builder.Services.AddScoped<CourseRepository>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<ProjectImageRepository>();
+builder.Services.AddHttpClient<SupabaseStorageService>();
 
 // Editor sign-in uses Editor:Username and Editor:Password from User Secrets.
 builder.Services
