@@ -201,6 +201,14 @@ public class ProjectRepository
         }
     }
 
+    // If the connection already died, the rollback itself fails. Swallow that so the ORIGINAL error
+    // (for example the timeout) reaches the caller instead of an ObjectDisposedException.
+    private static async Task TryRollbackAsync(NpgsqlTransaction transaction)
+    {
+        try { await transaction.RollbackAsync(); }
+        catch { /* the server discards an uncommitted transaction when the connection is lost */ }
+    }
+
     // CREATE: the project and ALL its images, in ONE transaction.
     // If any statement fails (for example the same URL twice), the transaction is rolled back: nothing is saved.
     public async Task<long> AddWithImagesAsync(Project project, IReadOnlyList<string> imageUrls)
@@ -231,8 +239,8 @@ public class ProjectRepository
         }
         catch
         {
-            await transaction.RollbackAsync();   // undo the project too
-            throw;                               // the controller shows the message
+            await TryRollbackAsync(transaction);   // undo the project too
+            throw;                                 // the controller shows the original message
         }
     }
 
@@ -273,7 +281,7 @@ public class ProjectRepository
         }
         catch
         {
-            await transaction.RollbackAsync();
+            await TryRollbackAsync(transaction);
             throw;
         }
     }
