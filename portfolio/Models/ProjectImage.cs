@@ -12,7 +12,7 @@ public class ProjectImage
     [Required(ErrorMessage = "Paste the image URL.")]
     [StringLength(300, ErrorMessage = "The URL can be at most 300 characters.")]
     [RegularExpression(ImageUrlRules.Pattern,
-        ErrorMessage = "Enter a public image URL that starts with http(s):// and ends in .jpg, .png, .gif, .webp or .svg.")]
+        ErrorMessage = "Enter a public image URL or a stored project image path.")]
     public string ImageUrl { get; set; } = "";
 
     [Range(0, 1000, ErrorMessage = "The order is a number from 0 to 1000.")]
