@@ -15,7 +15,6 @@ public class ProjectsController : EditorController
     private readonly ProjectRepository _projects;
     private readonly ProjectImageRepository _images;
     private readonly CourseRepository _courses;
-    private readonly IWebHostEnvironment _environment;
     private readonly SupabaseStorageService _storage;
 
     private const long MaxImageBytes = 8 * 1024 * 1024;
@@ -23,12 +22,11 @@ public class ProjectsController : EditorController
         { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
     public ProjectsController(ProjectRepository projects, ProjectImageRepository images,
-        CourseRepository courses, IWebHostEnvironment environment, SupabaseStorageService storage)
+        CourseRepository courses, SupabaseStorageService storage)
     {
         _projects = projects;
         _images = images;
         _courses = courses;
-        _environment = environment;
         _storage = storage;
     }
 
@@ -62,7 +60,7 @@ public class ProjectsController : EditorController
 
             try
             {
-                savedUrls.Add(await _storage.UploadAsync(form.ProjectId, file, HttpContext.RequestAborted));
+                savedUrls.Add(await _storage.UploadAsync(form.ProjectId > 0 ? form.ProjectId : null, file, HttpContext.RequestAborted));
             }
             catch (HttpRequestException ex)
             {
