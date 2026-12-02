@@ -62,7 +62,7 @@ public class ProjectsController : EditorController
             {
                 savedUrls.Add(await _storage.UploadAsync(form.ProjectId > 0 ? form.ProjectId : null, file, HttpContext.RequestAborted));
             }
-            catch (HttpRequestException ex)
+            catch (Exception ex) when (ex is HttpRequestException or InvalidOperationException)
             {
                 // Clean up files uploaded earlier in this same request before showing the error.
                 await RemoveStoredImagesAsync(savedUrls);
