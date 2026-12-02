@@ -49,7 +49,14 @@ CREATE TABLE portfolio.project_image (
     CONSTRAINT fk_image_project       FOREIGN KEY (project_id)
                                       REFERENCES portfolio.project (project_id) ON DELETE CASCADE,
     CONSTRAINT uq_image_project_url   UNIQUE (project_id, image_url),
-    CONSTRAINT ck_image_url           CHECK (image_url ~* '^https?://[^[:space:]]+\.(jpe?g|png|gif|webp|svg)(\?[^[:space:]]*)?$'),
+    CONSTRAINT ck_image_url           CHECK (image_url ~* '^(/uploads/projects/[a-f0-9]{32}\.(jpe?g|png|gif|webp)|https?://[^[:space:]]+\.(jpe?g|png|gif|webp|svg)(\?[^[:space:]]*)?)
+    CONSTRAINT ck_image_sort_order    CHECK (sort_order >= 0)
+);
+
+-- Speeds up "the projects of one course" and "the images of one project".
+CREATE INDEX ix_project_course ON portfolio.project (course_id);
+CREATE INDEX ix_image_project  ON portfolio.project_image (project_id);
+),
     CONSTRAINT ck_image_sort_order    CHECK (sort_order >= 0)
 );
 
