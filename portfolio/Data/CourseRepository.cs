@@ -41,17 +41,48 @@ public class CourseRepository
             "GROUP BY c.course_id " +
             "ORDER BY c.school_year DESC, c.semester, c.code;";
 
-        var courses = new List<Course>();
-        await using var command = _dataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("search", search);
-        await using var reader = await command.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        // A stale pooled connection can hang until the timeout. Clear it and retry, like the other read methods.
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            var course = ReadCourse(reader);
-            course.ProjectCount = reader.GetInt64(6);
-            courses.Add(course);
+            NpgsqlConnection? connection = null;
+            try
+            {
+                var courses = new List<Course>();
+                connection = await _dataSource.OpenConnectionAsync();
+                await using var command = new NpgsqlCommand(sql, connection);
+                command.Parameters.AddWithValue("search", search);
+                await using var reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    var course = ReadCourse(reader);
+                    course.ProjectCount = reader.GetInt64(6);
+                    courses.Add(course);
+                }
+                return courses;
+            }
+            catch (Exception ex) when (attempt < 3 && IsTransientReadFailure(ex))
+            {
+                _logger.LogWarning(ex,
+                    "Transient PostgreSQL read failure while loading courses (attempt {Attempt}/3). Clearing the pooled connection and retrying.",
+                    attempt);
+
+                if (connection is not null)
+                {
+                    NpgsqlConnection.ClearPool(connection);
+                }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+            }
+            finally
+            {
+                if (connection is not null)
+                {
+                    await connection.DisposeAsync();
+                }
+            }
         }
-        return courses;
+
+        throw new InvalidOperationException("Unable to load courses after retrying transient database read failures.");
     }
 
     // READ: one course, or null when there is no such id (the controller then answers 404).
