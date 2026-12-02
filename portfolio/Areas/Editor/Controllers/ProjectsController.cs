@@ -4,6 +4,7 @@ using Npgsql;
 using portfolio.Data;
 using portfolio.Helpers;
 using portfolio.Models;
+using portfolio.Services;
 
 namespace portfolio.Areas.Editor.Controllers;
 
@@ -15,21 +16,23 @@ public class ProjectsController : EditorController
     private readonly ProjectImageRepository _images;
     private readonly CourseRepository _courses;
     private readonly IWebHostEnvironment _environment;
+    private readonly SupabaseStorageService _storage;
 
     private const long MaxImageBytes = 8 * 1024 * 1024;
     private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
         { ".jpg", ".jpeg", ".png", ".gif", ".webp" };
 
     public ProjectsController(ProjectRepository projects, ProjectImageRepository images,
-        CourseRepository courses, IWebHostEnvironment environment)
+        CourseRepository courses, IWebHostEnvironment environment, SupabaseStorageService storage)
     {
         _projects = projects;
         _images = images;
         _courses = courses;
         _environment = environment;
+        _storage = storage;
     }
 
-    // Save uploaded image files to local project storage. Only generated filenames are used.
+    // Upload project image files to the configured Supabase Storage bucket.
     private async Task<List<string>> SaveUploadedImagesAsync(ProjectForm form)
     {
         var savedUrls = new List<string>();
@@ -40,9 +43,6 @@ public class ProjectsController : EditorController
             ModelState.AddModelError(nameof(ProjectForm.ImageFiles), "Upload at most 10 images at a time.");
             return savedUrls;
         }
-
-        var folder = Path.Combine(_environment.WebRootPath ?? "wwwroot", "uploads", "projects");
-        Directory.CreateDirectory(folder);
 
         foreach (var file in form.ImageFiles.Where(x => x.Length > 0))
         {
@@ -60,28 +60,40 @@ public class ProjectsController : EditorController
                 continue;
             }
 
-            var storedName = $"{Guid.NewGuid():N}{extension.ToLowerInvariant()}";
-            var fullPath = Path.Combine(folder, storedName);
-            await using (var stream = new FileStream(fullPath, FileMode.CreateNew, FileAccess.Write))
+            try
             {
-                await file.CopyToAsync(stream);
+                savedUrls.Add(await _storage.UploadAsync(form.ProjectId, file, HttpContext.RequestAborted));
             }
-            savedUrls.Add($"/uploads/projects/{storedName}");
+            catch (HttpRequestException ex)
+            {
+                // Clean up files uploaded earlier in this same request before showing the error.
+                await RemoveStoredImagesAsync(savedUrls);
+                savedUrls.Clear();
+                ModelState.AddModelError(nameof(ProjectForm.ImageFiles),
+                    $"Supabase Storage could not upload {file.FileName}. Check the bucket and storage credentials.");
+                HttpContext.RequestServices.GetRequiredService<ILogger<ProjectsController>>()
+                    .LogError(ex, "Supabase Storage upload failed for {FileName}.", file.FileName);
+                break;
+            }
         }
         return savedUrls;
     }
 
-    private async Task RemoveLocalFilesAsync(IEnumerable<string> urls)
+    // Deletes only objects belonging to the configured Supabase bucket.
+    private async Task RemoveStoredImagesAsync(IEnumerable<string> urls)
     {
-        var root = Path.GetFullPath(Path.Combine(_environment.WebRootPath ?? "wwwroot", "uploads", "projects"));
-        foreach (var url in urls.Where(x => x.StartsWith("/uploads/projects/", StringComparison.Ordinal)))
+        foreach (var url in urls)
         {
-            var name = Path.GetFileName(url);
-            var path = Path.GetFullPath(Path.Combine(root, name));
-            if (path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal) && System.IO.File.Exists(path))
-                System.IO.File.Delete(path);
+            try
+            {
+                await _storage.DeleteAsync(url, HttpContext.RequestAborted);
+            }
+            catch (HttpRequestException ex)
+            {
+                HttpContext.RequestServices.GetRequiredService<ILogger<ProjectsController>>()
+                    .LogWarning(ex, "Could not remove Supabase Storage object {ImageUrl}.", url);
+            }
         }
-        await Task.CompletedTask;
     }
 
     // Fills the course dropdown of the form from the database.
@@ -146,7 +158,7 @@ public class ProjectsController : EditorController
         var uploadedUrls = await SaveUploadedImagesAsync(form);
         if (!ModelState.IsValid)
         {
-            await RemoveLocalFilesAsync(uploadedUrls);
+            await RemoveStoredImagesAsync(uploadedUrls);
             await FillCoursesAsync();
             return View(form);
         }
@@ -158,14 +170,14 @@ public class ProjectsController : EditorController
         }
         catch (PostgresException ex) when (DbErrors.IsKnown(ex))
         {
-            await RemoveLocalFilesAsync(uploadedUrls);
+            await RemoveStoredImagesAsync(uploadedUrls);
             DbErrors.Add(ModelState, ex);
             await FillCoursesAsync();
             return View(form);
         }
         catch
         {
-            await RemoveLocalFilesAsync(uploadedUrls);
+            await RemoveStoredImagesAsync(uploadedUrls);
             throw;
         }
 
@@ -222,7 +234,7 @@ public class ProjectsController : EditorController
         var uploadedUrls = await SaveUploadedImagesAsync(form);
         if (!ModelState.IsValid)
         {
-            await RemoveLocalFilesAsync(uploadedUrls);
+            await RemoveStoredImagesAsync(uploadedUrls);
             await FillCoursesAsync();
             return View(form);
         }
@@ -234,19 +246,19 @@ public class ProjectsController : EditorController
         }
         catch (PostgresException ex) when (DbErrors.IsKnown(ex))
         {
-            await RemoveLocalFilesAsync(uploadedUrls);
+            await RemoveStoredImagesAsync(uploadedUrls);
             DbErrors.Add(ModelState, ex);
             await FillCoursesAsync();
             return View(form);
         }
         catch
         {
-            await RemoveLocalFilesAsync(uploadedUrls);
+            await RemoveStoredImagesAsync(uploadedUrls);
             throw;
         }
 
         var retainedUrls = new HashSet<string>(imageUrls, StringComparer.Ordinal);
-        await RemoveLocalFilesAsync(previousImages.Select(x => x.ImageUrl).Where(url => !retainedUrls.Contains(url)));
+        await RemoveStoredImagesAsync(previousImages.Select(x => x.ImageUrl).Where(url => !retainedUrls.Contains(url)));
         TempData["Message"] = $"Project \"{form.Title}\" was saved.";
         return RedirectToAction(nameof(Index));
     }
@@ -269,7 +281,7 @@ public class ProjectsController : EditorController
     {
         var images = await _images.GetByProjectAsync(id);
         await _projects.DeleteAsync(id);
-        await RemoveLocalFilesAsync(images.Select(x => x.ImageUrl));
+        await RemoveStoredImagesAsync(images.Select(x => x.ImageUrl));
         TempData["Message"] = "The project and its stored images were deleted.";
         return RedirectToAction(nameof(Index));
     }
