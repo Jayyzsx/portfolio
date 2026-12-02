@@ -68,7 +68,7 @@ public class ProjectsController : EditorController
                 await RemoveStoredImagesAsync(savedUrls);
                 savedUrls.Clear();
                 ModelState.AddModelError(nameof(ProjectForm.ImageFiles),
-                    $"Supabase Storage could not upload {file.FileName}. Check the bucket and storage credentials.");
+                    $"Supabase Storage could not upload {file.FileName}: {ex.Message}");
                 HttpContext.RequestServices.GetRequiredService<ILogger<ProjectsController>>()
                     .LogError(ex, "Supabase Storage upload failed for {FileName}.", file.FileName);
                 break;
