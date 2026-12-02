@@ -28,6 +28,10 @@ public class ProjectForm
         ErrorMessage = "Paste a YouTube link, such as https://www.youtube.com/watch?v=aqz-KE-bpKQ.")]
     public string? VideoUrl { get; set; }
 
-    // One image URL per line. Checked line by line in the controller, not by one attribute.
+    // Existing public image URLs, one per line, plus newly uploaded local image files.
     public string? ImageUrlsText { get; set; }
+
+    // Uploaded image files are saved under wwwroot/uploads/projects and their relative URLs
+    // are stored in portfolio.project_image. Files are not stored as database blobs.
+    public List<IFormFile> ImageFiles { get; set; } = new();
 }
