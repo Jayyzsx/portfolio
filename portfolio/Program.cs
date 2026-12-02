@@ -32,9 +32,18 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// ---- Friendly pages: unexpected errors, and 404 ----------------------------------------------
-app.UseExceptionHandler("/Home/Error");                                  // anything unexpected
-app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");    // 404 and friends
+// ---- Error handling ---------------------------------------------------------------------------
+// On localhost, show the real exception and stack trace so backend errors can be diagnosed.
+// In production, keep the friendly error page and never expose internal exception details.
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+}
+app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
