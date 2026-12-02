@@ -75,7 +75,7 @@ public class ProjectRepository
         const string sql = BaseSelect + "WHERE p.course_id = @course_id ORDER BY p.completed_on DESC NULLS LAST, p.project_id DESC;";
 
         // Retry once if a pooled connection is interrupted while PostgreSQL is returning rows.
-        for (var attempt = 1; attempt <= 2; attempt++)
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
             NpgsqlConnection? connection = null;
             try
@@ -92,7 +92,7 @@ public class ProjectRepository
                 }
                 return projects;
             }
-            catch (Exception ex) when (attempt == 1 && IsTransientReadFailure(ex))
+            catch (Exception ex) when (attempt < 3 && IsTransientReadFailure(ex))
             {
                 _logger.LogWarning(ex,
                     "Transient PostgreSQL read failure while loading projects for course {CourseId}. Clearing the pooled connection and retrying once.",
@@ -102,6 +102,8 @@ public class ProjectRepository
                 {
                     NpgsqlConnection.ClearPool(connection);
                 }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
             }
             finally
             {
@@ -113,7 +115,7 @@ public class ProjectRepository
         }
 
         throw new InvalidOperationException(
-            $"Unable to load projects for course {courseId} after retrying a transient database read failure.");
+            $"Unable to load projects for course {courseId} after retrying transient database read failures.");
     }
 
     private static bool IsTransientReadFailure(Exception exception)
