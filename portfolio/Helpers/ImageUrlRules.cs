@@ -8,7 +8,7 @@ public static class ImageUrlRules
 {
     // http(s)://, no spaces, ends in an image extension (an optional ?query is allowed).
     // Written without (?i:) so the SAME pattern also works in the browser (JavaScript has no inline flags).
-    public const string Pattern = @"^https?://\S+\.(jpe?g|JPE?G|png|PNG|gif|GIF|webp|WEBP|svg|SVG)(\?\S*)?$";
+    public const string Pattern = @"^(/uploads/projects/[a-f0-9]{32}\.(jpe?g|png|gif|webp)|https?://\S+\.(jpe?g|JPE?G|png|PNG|gif|GIF|webp|WEBP|svg|SVG)(\?\S*)?)$";
 
     private static readonly Regex Rule = new(Pattern, RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
