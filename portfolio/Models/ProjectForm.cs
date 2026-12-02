@@ -28,10 +28,10 @@ public class ProjectForm
         ErrorMessage = "Paste a YouTube link, such as https://www.youtube.com/watch?v=aqz-KE-bpKQ.")]
     public string? VideoUrl { get; set; }
 
-    // Existing public image URLs, one per line, plus newly uploaded local image files.
+    // Existing public image URLs, one per line, plus files uploaded to Supabase Storage.
     public string? ImageUrlsText { get; set; }
 
-    // Uploaded image files are saved under wwwroot/uploads/projects and their relative URLs
-    // are stored in portfolio.project_image. Files are not stored as database blobs.
+    // Uploaded files are saved in the configured Supabase Storage bucket; their public URLs
+    // are stored in portfolio.project_image. File bytes are not stored in PostgreSQL.
     public List<IFormFile> ImageFiles { get; set; } = new();
 }
