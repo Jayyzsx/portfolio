@@ -4,31 +4,49 @@ using portfolio.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ---- The database ----------------------------------------------------------------------------
-// The connection string (with the password) is NOT in this repository: it comes from
-// user secrets on your computer (see GUIDE.md, step 3).
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Set ConnectionStrings:DefaultConnection in user secrets (see GUIDE.md).");
+// Database credentials are supplied locally through User Secrets in Development,
+// or through the ConnectionStrings__DefaultConnection environment variable in production.
+var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 
-// Transaction Pooler (port 6543) compatible settings. Keep automatic prepared statements
-// disabled because transaction pooling does not guarantee a stable backend session.
-var npgsqlConnectionString = new NpgsqlConnectionStringBuilder(connectionString)
+if (string.IsNullOrWhiteSpace(rawConnectionString))
 {
-    Timeout = 15,
-    CommandTimeout = 30,
-    MaxAutoPrepare = 0,
-    TcpKeepAlive = true
-}.ConnectionString;
+    throw new InvalidOperationException(
+        "Database connection is not configured. See SETUP.md and set ConnectionStrings:DefaultConnection using dotnet user-secrets.");
+}
 
-var dataSourceBuilder = new NpgsqlDataSourceBuilder(npgsqlConnectionString);
+var connectionSettings = new NpgsqlConnectionStringBuilder(rawConnectionString);
+
+if (string.IsNullOrWhiteSpace(connectionSettings.Host) ||
+    string.IsNullOrWhiteSpace(connectionSettings.Username) ||
+    string.IsNullOrWhiteSpace(connectionSettings.Password) ||
+    string.IsNullOrWhiteSpace(connectionSettings.Database))
+{
+    throw new InvalidOperationException(
+        "The database connection string is incomplete. Check Host, Database, Username, and Password in User Secrets.");
+}
+
+// This project is configured for the Supabase Transaction Pooler.
+if (connectionSettings.Port != 6543)
+{
+    throw new InvalidOperationException(
+        "Use the Supabase Transaction Pooler connection details (port 6543), not the direct or session-pooler connection.");
+}
+
+connectionSettings.SslMode = SslMode.Require;
+connectionSettings.Timeout = 15;
+connectionSettings.CommandTimeout = 30;
+connectionSettings.MaxAutoPrepare = 0;
+connectionSettings.TcpKeepAlive = true;
+
+var dataSourceBuilder = new NpgsqlDataSourceBuilder(connectionSettings.ConnectionString);
 builder.Services.AddSingleton(dataSourceBuilder.Build());
 
-// ---- One repository class per table ----------------------------------------------------------
+// Repositories
 builder.Services.AddScoped<CourseRepository>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<ProjectImageRepository>();
 
-// ---- Signing in (extra credit): a cookie, and a login page for the editor side ----------------
+// Editor sign-in uses Editor:Username and Editor:Password from User Secrets.
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -43,9 +61,6 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// ---- Error handling ---------------------------------------------------------------------------
-// On localhost, show the real exception and stack trace so backend errors can be diagnosed.
-// In production, keep the friendly error page and never expose internal exception details.
 if (app.Environment.IsDevelopment())
 {
     app.UseDeveloperExceptionPage();
@@ -54,17 +69,14 @@ else
 {
     app.UseExceptionHandler("/Home/Error");
 }
-app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
 
+app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.UseAuthentication();   // who is this?
-app.UseAuthorization();    // may they enter?
-
-// The Editor area first, then the normal routes.
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Courses}/{action=Index}/{id?}");
