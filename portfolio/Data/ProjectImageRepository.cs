@@ -8,10 +8,12 @@ namespace portfolio.Data;
 public class ProjectImageRepository
 {
     private readonly NpgsqlDataSource _dataSource;
+    private readonly ILogger<ProjectImageRepository> _logger;
 
-    public ProjectImageRepository(NpgsqlDataSource dataSource)
+    public ProjectImageRepository(NpgsqlDataSource dataSource, ILogger<ProjectImageRepository> logger)
     {
         _dataSource = dataSource;
+        _logger = logger;
     }
 
     private static ProjectImage ReadImage(NpgsqlDataReader reader)
@@ -33,15 +35,69 @@ public class ProjectImageRepository
             "FROM portfolio.project_image WHERE project_id = @project_id " +
             "ORDER BY sort_order, image_id;";
 
-        var images = new List<ProjectImage>();
-        await using var command = _dataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue("project_id", projectId);
-        await using var reader = await command.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
+        for (var attempt = 1; attempt <= 3; attempt++)
         {
-            images.Add(ReadImage(reader));
+            NpgsqlConnection? connection = null;
+            try
+            {
+                connection = await _dataSource.OpenConnectionAsync();
+                await using var command = new NpgsqlCommand(sql, connection);
+                command.Parameters.AddWithValue("project_id", projectId);
+
+                var images = new List<ProjectImage>();
+                await using var reader = await command.ExecuteReaderAsync();
+                while (await reader.ReadAsync())
+                {
+                    images.Add(ReadImage(reader));
+                }
+
+                return images;
+            }
+            catch (Exception ex) when (IsTransientReadFailure(ex))
+            {
+                if (connection is not null)
+                {
+                    NpgsqlConnection.ClearPool(connection);
+                }
+
+                if (attempt == 3)
+                {
+                    _logger.LogError(ex,
+                        "Unable to load images for project {ProjectId} after {AttemptCount} transient database read attempts.",
+                        projectId, attempt);
+                    throw new InvalidOperationException(
+                        $"Unable to load images for project {projectId} because the database connection repeatedly timed out.", ex);
+                }
+
+                _logger.LogWarning(ex,
+                    "Transient PostgreSQL read failure while loading images for project {ProjectId}. Retrying (attempt {Attempt}/{MaxAttempts}).",
+                    projectId, attempt, 3);
+
+                await Task.Delay(TimeSpan.FromMilliseconds(250 * attempt));
+            }
+            finally
+            {
+                if (connection is not null)
+                {
+                    await connection.DisposeAsync();
+                }
+            }
         }
-        return images;
+
+        throw new InvalidOperationException($"Unable to load images for project {projectId}.");
+    }
+
+    private static bool IsTransientReadFailure(Exception exception)
+    {
+        for (Exception? current = exception; current is not null; current = current.InnerException)
+        {
+            if (current is TimeoutException || current is NpgsqlException { IsTransient: true })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     // READ: one image, or null.
